@@ -2,6 +2,7 @@ domain: EAS-11
 order: 11
 slug: baseline
 title: Baseline Measurement
+plain_title: Measuring value
 essay: 11-measure-against-the-right-baseline
 summary: >-
   The cost of a Workflow is measured per successful outcome, including every
@@ -13,7 +14,8 @@ controls:
   - id: EAS-11.01
     title: Written success definition per Workflow
     level: L2
-    check: "Is there a written, business-terms definition of a successful outcome, specific enough to classify a Run without judgement?"
+    check: "Have you written down what success means for this agent in business terms, specific enough to judge each task as a success or a failure?"
+    why: "Without it, every other number is an opinion."
     applies: All Workflows.
     requirement: >-
       Each Workflow MUST have a written definition of a successful outcome in
@@ -42,7 +44,8 @@ controls:
   - id: EAS-11.02
     title: Complete cost attribution per Run
     level: L2
-    check: "Is the full cost of each Run attributed, including human review time, failed Runs and work redone by hand?"
+    check: "Do you know the full cost of each task, including human review time, failed attempts and work redone by hand?"
+    why: "Token costs are usually the smallest part of the bill."
     applies: All Workflows.
     requirement: >-
       Cost MUST be attributed to each Run across all components: model tokens
@@ -82,7 +85,8 @@ controls:
   - id: EAS-11.03
     title: Cost per successful outcome reported
     level: L2
-    check: "Is cost per successful outcome reported per Workflow and version, and used for optimisation decisions instead of token cost alone?"
+    check: "Do you report cost per successful outcome, and use it (not cost per token) to decide on changes such as switching models?"
+    why: "A cheaper model that succeeds less often can cost more per result."
     applies: All Workflows.
     requirement: >-
       For each Workflow and version, the number of Runs, their total cost,
@@ -109,7 +113,8 @@ controls:
   - id: EAS-11.04
     title: Declared cheapest credible baseline
     level: L2
-    check: "Is value measured against the cheapest credible alternative (a rule, template or classifier), not against full human effort?"
+    check: "Do you measure the agent against the cheapest realistic alternative (a rule, a template, a simple classifier), not against doing everything by hand?"
+    why: "Beating a person by hand is easy. Beating a good rule is the real test."
     applies: All Workflows.
     requirement: >-
       Each Workflow MUST declare the baseline it is measured against: the
@@ -144,7 +149,8 @@ controls:
   - id: EAS-11.05
     title: Late outcome attribution
     level: L3
-    check: "Are outcomes that arrive after the Run captured and joined back to it within a declared window, with recent figures marked provisional?"
+    check: "When results arrive after a task finishes (a reply, a renewal), are they linked back to it, with recent figures marked provisional?"
+    why: "Otherwise this month's numbers look worse than they are, and last month's never get corrected."
     applies: Workflows whose success is determined by OutcomeEvents that arrive after the Run ends.
     requirement: >-
       OutcomeEvents MUST be captured from the systems where they happen,
@@ -178,7 +184,8 @@ controls:
   - id: EAS-11.06
     title: Incremental lift
     level: L3
-    check: "Are value claims based on a holdout, staggered rollout or alternating periods, or else labelled correlational?"
+    check: "Are value claims backed by a holdout group or staged rollout, or else clearly labelled as correlation?"
+    why: "Some of those booked meetings would have happened anyway."
     applies: Workflows whose value is claimed as outcomes produced (for example meetings booked, tickets resolved).
     requirement: >-
       Value claims MUST be based on incremental outcomes, estimated by a
@@ -209,7 +216,8 @@ controls:
   - id: EAS-11.07
     title: Evaluated model routing
     level: L2
-    check: "Was model routing evaluated before launch, with the escalation rate monitored for drift afterwards?"
+    check: "If you route between cheaper and more capable models, was that tested before launch, and is the escalation rate monitored afterwards?"
+    why: "Routing saves money only while the cheap model's answers stay good enough."
     applies: Workflows that route between models (cascades, fallbacks to cheaper models).
     requirement: >-
       Before routing goes live, the EvalSuite MUST establish that the smaller

@@ -2,6 +2,7 @@ domain: EAS-06
 order: 6
 slug: identity
 title: Delegated Identity
+plain_title: Identity and permissions
 essay: 06-delegate-identity-narrow-scope
 summary: >-
   An agent never acts as itself. Every Run acts on behalf of a Principal, with a
@@ -13,7 +14,8 @@ controls:
   - id: EAS-06.01
     title: No identity from model arguments
     level: L1
-    check: "Do tools take tenant, user and permissions from the authenticated session, never from model arguments?"
+    check: "Do your tools take the customer, user and their permissions from the logged-in session, never from the model's arguments?"
+    why: "Otherwise one persuasive message can make the agent act as somebody else."
     applies: All Tools.
     requirement: >-
       Tools MUST NOT accept the tenant, user, principal or their permissions as
@@ -46,7 +48,8 @@ controls:
   - id: EAS-06.02
     title: Ownership verification on model-supplied identifiers
     level: L1
-    check: "When the model names a resource by ID, does the tool verify it belongs to this tenant and Principal before using it?"
+    check: "When the model names a record by ID, does the tool check that it belongs to the current customer and user before using it?"
+    why: "IDs appear in text. Ownership has to be checked, not assumed."
     applies: Tools that accept a resource identifier (order, account, document, ticket) from the model.
     requirement: >-
       Before reading or acting on a resource named by a model-supplied
@@ -79,7 +82,8 @@ controls:
   - id: EAS-06.03
     title: Per-Run delegated credential
     level: L2
-    check: "Does each Run get its own short-lived, narrowly scoped credential for the Principal, instead of a shared service credential?"
+    check: "Does each task get its own short-lived credential, limited to the user it acts for and the permissions it needs, rather than one shared service account?"
+    why: "A shared, powerful account turns one mistake into access to everyone's data."
     applies: All Workflows that access private or regulated data or perform effects.
     requirement: >-
       At the start of each Run the platform MUST mint a Credential whose
@@ -121,7 +125,8 @@ controls:
   - id: EAS-06.04
     title: Delegation only narrows scope; actor chain recorded
     level: L2
-    check: "When work is delegated to a sub-agent, is its credential narrower than its parent's, with the actor chain recorded?"
+    check: "When one agent hands work to another, does the second get narrower permissions than the first, with the chain of who-acted-for-whom recorded?"
+    why: "Delegation should only ever shrink what an agent can do."
     applies: Workflows that delegate to sub-agents or handoff targets.
     requirement: >-
       When control passes to a sub-agent, its Credential MUST be derived from
@@ -156,7 +161,8 @@ controls:
   - id: EAS-06.05
     title: Named service principals for non-human-triggered Runs
     level: L2
-    check: "Do scheduled or event-triggered Runs act as a named, Workflow-specific service principal with reviewed grants?"
+    check: "Do scheduled or event-triggered tasks run as a named account specific to that agent, with reviewed permissions?"
+    why: "A task with no user behind it shouldn't fall back on the platform's master keys."
     applies: Workflows triggered by schedules or events rather than a user.
     requirement: >-
       Runs with no human Principal MUST act as a named service principal
@@ -183,7 +189,8 @@ controls:
   - id: EAS-06.06
     title: No long-lived static secrets in agent runtime
     level: L2
-    check: "Does the agent runtime get its identity from the platform, with no long-lived static keys in code, images, environment or files?"
+    check: "Does the agent get its identity from the platform, with no long-lived keys in code, images, environment variables or files?"
+    why: "Static keys leak and outlive whoever put them there."
     applies: All agent runtimes.
     requirement: >-
       The agent runtime MUST obtain its own identity from the platform
@@ -208,7 +215,8 @@ controls:
   - id: EAS-06.07
     title: Tenant-scoped shared stores
     level: L2
-    check: "Are caches keyed by tenant, and search, vector and memory stores separated by tenant?"
+    check: "If you serve several customers, are caches, search indexes, vector stores and memory separated per customer?"
+    why: "A shared cache is the easiest way to show one customer another's data."
     applies: Multi-tenant Workflows.
     requirement: >-
       Every cache MUST include the tenant, and where relevant the user, in its
@@ -242,7 +250,8 @@ controls:
   - id: EAS-06.08
     title: Explicit partial visibility
     level: L2
-    check: "When permissions hide some results, does the tool say so, so the model can qualify its answer?"
+    check: "When permissions hide some results, does the tool tell the model that results are incomplete?"
+    why: "Otherwise the model answers confidently from half the data."
     applies: Tools whose results are filtered by the Principal's permissions.
     requirement: >-
       When permissions exclude results, the Tool MUST say so in its output (for
@@ -268,7 +277,8 @@ controls:
   - id: EAS-06.09
     title: Fail closed on permission-system failure
     level: L2
-    check: "If the permission system is down or errors, are reads of customer data denied?"
+    check: "If your permission system is down, are reads of customer data refused?"
+    why: "\"Couldn't check, so allowed it\" is how outages become breaches."
     applies: All Workflows reading customer data.
     requirement: >-
       If a permission cannot be confirmed because the permission system is
@@ -296,7 +306,8 @@ controls:
   - id: EAS-06.10
     title: Audit at tool-call grain
     level: L2
-    check: "Is every tool call audited with the Run, actor chain, permissions used, resources touched and policy decision, queryable by tenant or Principal?"
+    check: "Is every tool call logged with who it acted for, what permissions it used and what it touched, so you can answer \"what did the agent access for this customer?\""
+    why: "That question will come from a customer, an auditor or a lawyer."
     applies: All Workflows.
     requirement: >-
       Every Tool invocation MUST be recorded with the Run, the full actor
@@ -324,7 +335,8 @@ controls:
   - id: EAS-06.11
     title: Per-Run narrowed cloud credentials
     level: L3
-    check: "Does each Run get short-lived cloud credentials narrowed and tagged to its tenant and Run?"
+    check: "If tools reach cloud resources directly, does each task get short-lived cloud credentials narrowed to its own customer's resources?"
+    why: "Then the cloud provider itself stops a task from reaching another customer's data."
     applies: Workflows whose Tools access cloud resources directly.
     requirement: >-
       Each Run MUST receive short-lived cloud credentials narrowed for that Run
@@ -350,7 +362,8 @@ controls:
   - id: EAS-06.12
     title: Data-layer enforcement
     level: L3
-    check: "Do the data stores themselves enforce the Principal's permissions, so a tool that forgets a filter still gets only permitted data?"
+    check: "If the agent touches private or regulated data, do the databases themselves enforce the user's permissions, so a tool that forgets a filter still gets only allowed data?"
+    why: "Every filter in application code is a filter someone can forget."
     applies: Workflows with `data_access` of `private` or `regulated`.
     requirement: >-
       Data stores reached by Tools MUST enforce the Principal's permissions
@@ -384,7 +397,8 @@ controls:
   - id: EAS-06.13
     title: Execution-time credentials for deferred effects
     level: L2
-    check: "Are deferred effects executed with a fresh, narrowly scoped credential obtained at execution time, after confirming the Principal still has the authority?"
+    check: "For actions carried out later (after an approval, say), is a fresh, narrow credential obtained at that moment, after confirming the user still has the authority?"
+    why: "People change roles and revoke access while actions wait. Yesterday's permission isn't today's."
     applies: >-
       Workflows in which an ActionIntent can be executed after a durable wait
       (human approval, a timer, an external event) or by an executor running

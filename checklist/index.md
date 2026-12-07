@@ -2,77 +2,129 @@
 layout: doc
 title: Checklist
 section: Checklist
-description: Every EAS control as a yes/no question a team can run against its own agent, starting with the baseline for any agent in production.
+description: Yes/no questions to run against an AI agent in production, starting with 27 that every agent should pass.
 ---
 {% assign domains = site.pages | where: "layout", "controls" | sort: "order" %}
 {% assign all = "" | split: "" %}{% for p in domains %}{% assign d = site.data.controls[p.domain] %}{% assign all = all | concat: d.controls %}{% endfor %}
-{% assign n1 = all | where: "level", "L1" | size %}{% assign n2 = all | where: "level", "L2" | size %}{% assign n3 = all | where: "level", "L3" | size %}
+{% assign n1 = all | where: "level", "L1" | size %}
 
-# The EAS Checklist
+# A Checklist for AI Agents in Production
 
-Every control in the [specification]({{ '/spec/' | relative_url }}) as a yes/no question you can ask about your own agent. Take one Workflow at a time, and start with the {{ n1 }} **L1** checks: they are the baseline for any agent in production, and most can be met with configuration and small code changes.
+{{ n1 }} yes/no questions every AI agent running in production should pass. You don't need to read anything else on this site first: each question says when it applies and why it matters.
 
-- **Tick a box only if you can point to the evidence**: the code, configuration, trace or runbook that makes the answer yes. "We think so" is a no until someone finds it.
-- **Skip a check whose condition doesn't hold.** Each one says when it applies; a Workflow with no effectful Tools has no use for an action ledger.
-- **Every "no" links to its control**, which states the exact requirement, what counts as evidence and how to fix it.
+- **Pick one agent** and answer for that agent only.
+- **Tick a question only if you can show it**: the code, configuration, dashboard or runbook. "I think so" is a no.
+- **Mark "Doesn't apply"** when a question doesn't fit your agent, such as one starting with *If…* that isn't you.
+- **Each question links to its details**: the exact requirement, how to check it, and how to fix it.
 
-Which level you need depends on what the agent can do. Anything that changes records, sends messages or reads private data alongside untrusted content needs **L2** ({{ n2 }} more checks); irreversible or regulated actions, or a shared platform, need **L3** ({{ n3 }} more). See [risk tiers]({{ '/spec/conformance.html#risk-tiers' | relative_url }}).
+When every question at one level is ticked or doesn't apply, the next level opens. Each level says which agents need it, so you can stop when you've reached yours.
 
 <div class="cl-bar" hidden>
   <span class="cl-progress" aria-live="polite"></span>
   <button type="button" data-cl="copy">Copy as Markdown</button>
-  <button type="button" data-cl="reset">Clear</button>
+  <button type="button" data-cl="reset">Start over</button>
 </div>
 
-{% assign levels = "L1|Baseline: any agent in production,L2|Governed: consequential actions or private data,L3|Assured: high-stakes Workflows and shared platforms" | split: "," %}
-{% for lv in levels %}{% assign parts = lv | split: "|" %}{% assign level = parts[0] %}
+{% assign levels = "L1|Level 1|Every agent in production|^L2|Level 2|Agents that take actions or handle private data|You need this level if your agent changes records, sends messages or spends money, or if it reads private data and also reads content written by outsiders (emails, web pages, uploaded files).^L3|Level 3|High-stakes agents and shared platforms|You need this level if your agent does things that can't be undone, such as payments or messages to the outside world, handles regulated data, or runs on a platform shared by many agents or customers." | split: "^" %}
+{% for lv in levels %}{% assign parts = lv | split: "|" %}{% assign level = parts[0] %}{% assign cnt = all | where: "level", level | size %}
 <section class="cl-level" data-level="{{ level }}">
-<h2 id="{{ level | downcase }}"><span class="lvl {{ level | downcase }}">{{ level }}</span> {{ parts[1] }} <span class="cl-count"></span></h2>
+<h2 id="{{ level | downcase }}"><span class="lvl {{ level | downcase }}">{{ parts[1] }}</span> {{ parts[2] }} <span class="cl-count">{{ cnt }} questions</span></h2>
+{% if parts[3] %}<p class="cl-who">{{ parts[3] }}</p>{% endif %}
+<div class="cl-lock" hidden><p></p><button type="button" data-cl="show">Show these {{ cnt }} questions anyway</button></div>
+<div class="cl-body">
 {% for p in domains %}{% assign d = site.data.controls[p.domain] %}{% assign cs = d.controls | where: "level", level %}{% if cs.size > 0 %}
-<h3>{{ d.title }}</h3>
+<h3>{{ d.plain_title }}</h3>
 <ul class="cl">
 {% for c in cs %}{% assign anchor = c.id | downcase | replace: '.', '-' %}
-  <li id="cl-{{ anchor }}"><label><input type="checkbox" data-id="{{ c.id }}"> <span class="cl-q">{{ c.check }}</span></label>
-    <span class="cl-meta"><a class="cid" href="{{ p.url | relative_url }}#{{ anchor }}">{{ c.id }}</a> {{ c.title }} · Applies to: {{ c.applies | markdownify | remove: '<p>' | remove: '</p>' | strip }}</span></li>
+  <li id="cl-{{ anchor }}" data-id="{{ c.id }}"><label><input type="checkbox"> <span class="cl-q">{{ c.check }}</span></label>
+    <p class="cl-why">{{ c.why }}</p>
+    <p class="cl-meta"><button type="button" class="cl-na" data-cl="na" aria-pressed="false" hidden>Doesn't apply</button> <a href="{{ p.url | relative_url }}#{{ anchor }}">{{ c.id }} details&nbsp;→</a></p></li>
 {% endfor %}
 </ul>
 {% endif %}{% endfor %}
+</div>
 </section>
 {% endfor %}
 
-## Beyond the checklist
+## Going further
 
-A ticked box is a claim. The [assessment method]({{ '/assessment/' | relative_url }}) tests that claim against the code, the traces and the [manifest]({{ '/spec/manifest.html' | relative_url }}), and turns each gap into a patch or a plan. The checklist is also published, with the rest of each control, in the machine-readable [catalog]({{ '/spec/controls/catalog.json' | relative_url }}) under the `check` field.
+These questions are drawn from the [EAS specification]({{ '/spec/' | relative_url }}), which states each one as a testable requirement, and the [essays]({{ '/essays/' | relative_url }}), which explain the reasoning behind them. To test the answers against the code and traces rather than take them on trust, see the [assessment method]({{ '/assessment/' | relative_url }}). Tool builders can get every question from the machine-readable [catalog]({{ '/spec/controls/catalog.json' | relative_url }}) under the `check` and `why` fields.
 
 <script>
 (function () {
   var KEY = 'eas-checklist';
-  var boxes = Array.prototype.slice.call(document.querySelectorAll('.cl input[type=checkbox]'));
+  var ORDER = ['L1', 'L2', 'L3'];
   var bar = document.querySelector('.cl-bar');
-  var state = {};
-  try { state = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+  var sections = Array.prototype.slice.call(document.querySelectorAll('.cl-level'));
+  var items = Array.prototype.slice.call(document.querySelectorAll('.cl li'));
+  var state = { answers: {}, shown: {} };
+  try {
+    var saved = JSON.parse(localStorage.getItem(KEY));
+    if (saved && saved.answers) state = { answers: saved.answers, shown: saved.shown || {} };
+  } catch (e) {}
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
-  function render() {
-    var done = 0;
-    boxes.forEach(function (b) { b.checked = !!state[b.dataset.id]; if (b.checked) done++; });
-    document.querySelectorAll('.cl-level').forEach(function (s) {
-      var bs = s.querySelectorAll('input[type=checkbox]'), n = 0;
-      bs.forEach(function (b) { if (b.checked) n++; });
-      s.querySelector('.cl-count').textContent = n + ' / ' + bs.length;
-    });
-    bar.querySelector('.cl-progress').textContent = done + ' of ' + boxes.length + ' checks ticked';
+  function tally(s) {
+    var lis = s.querySelectorAll('.cl li'), yes = 0, na = 0;
+    lis.forEach(function (li) { var a = state.answers[li.dataset.id]; if (a === 'yes') yes++; else if (a === 'na') na++; });
+    return { total: lis.length, yes: yes, na: na, left: lis.length - yes - na };
   }
-  boxes.forEach(function (b) {
-    b.addEventListener('change', function () { if (b.checked) state[b.dataset.id] = 1; else delete state[b.dataset.id]; save(); render(); });
+  function render() {
+    items.forEach(function (li) {
+      var a = state.answers[li.dataset.id];
+      li.querySelector('input').checked = a === 'yes';
+      li.querySelector('input').disabled = a === 'na';
+      li.classList.toggle('na', a === 'na');
+      li.querySelector('.cl-na').setAttribute('aria-pressed', a === 'na' ? 'true' : 'false');
+    });
+    var open = true, answered = 0, visible = 0;
+    sections.forEach(function (s, i) {
+      var t = tally(s), lv = s.dataset.level;
+      var unlocked = i === 0 || open || state.shown[lv];
+      if (unlocked && !state.shown[lv]) { state.shown[lv] = 1; save(); }
+      s.classList.toggle('locked', !unlocked);
+      s.querySelector('.cl-body').hidden = !unlocked;
+      var lock = s.querySelector('.cl-lock');
+      lock.hidden = unlocked;
+      if (!unlocked) {
+        var prev = tally(sections[i - 1]);
+        lock.querySelector('p').textContent = 'Opens when level ' + i + ' is done' +
+          (prev.left ? ': ' + prev.left + ' question' + (prev.left === 1 ? '' : 's') + ' to go.' : '.');
+      } else {
+        answered += t.yes + t.na; visible += t.total;
+      }
+      s.querySelector('.cl-count').textContent = unlocked
+        ? t.yes + ' of ' + (t.total - t.na) + ' passed' + (t.na ? ' · ' + t.na + " don't apply" : '')
+        : t.total + ' questions';
+      open = unlocked && t.left === 0;
+    });
+    bar.querySelector('.cl-progress').textContent = answered + ' of ' + visible + ' answered';
+  }
+  items.forEach(function (li) {
+    var id = li.dataset.id;
+    li.querySelector('input').addEventListener('change', function (e) {
+      if (e.target.checked) state.answers[id] = 'yes'; else delete state.answers[id];
+      save(); render();
+    });
+    var na = li.querySelector('.cl-na');
+    na.hidden = false;
+    na.addEventListener('click', function () {
+      if (state.answers[id] === 'na') delete state.answers[id]; else state.answers[id] = 'na';
+      save(); render();
+    });
   });
-  bar.querySelector('[data-cl=reset]').addEventListener('click', function () { state = {}; save(); render(); });
+  sections.forEach(function (s) {
+    s.querySelector('[data-cl=show]').addEventListener('click', function () { state.shown[s.dataset.level] = 1; save(); render(); });
+  });
+  bar.querySelector('[data-cl=reset]').addEventListener('click', function () { state = { answers: {}, shown: {} }; save(); render(); });
   bar.querySelector('[data-cl=copy]').addEventListener('click', function (ev) {
-    var lines = ['# EAS Checklist', ''];
-    document.querySelectorAll('.cl-level').forEach(function (s) {
-      lines.push('## ' + s.dataset.level, '');
+    var lines = ['# AI agent checklist', ''];
+    sections.forEach(function (s) {
+      if (s.classList.contains('locked')) return;
+      var lvl = s.querySelector('h2 .lvl');
+      lines.push('## ' + lvl.textContent + ': ' + lvl.nextSibling.textContent.trim(), '');
       s.querySelectorAll('.cl li').forEach(function (li) {
-        var b = li.querySelector('input');
-        lines.push('- [' + (b.checked ? 'x' : ' ') + '] ' + b.dataset.id + ': ' + li.querySelector('.cl-q').textContent);
+        var a = state.answers[li.dataset.id];
+        lines.push('- [' + (a ? 'x' : ' ') + '] ' + li.dataset.id + ': ' + li.querySelector('.cl-q').textContent + (a === 'na' ? " (doesn't apply)" : ''));
       });
       lines.push('');
     });

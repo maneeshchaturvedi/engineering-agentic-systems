@@ -2,6 +2,7 @@ domain: EAS-10
 order: 10
 slug: evidence-gated-change
 title: Evidence-Gated Change
+plain_title: Changing the agent safely
 essay: 10-evidence-gated-change
 summary: >-
   Every Change that can alter an agent's behaviour passes through a gate, and
@@ -13,7 +14,8 @@ controls:
   - id: EAS-10.01
     title: All behaviour-altering changes versioned
     level: L1
-    check: "Does every change to prompts, models, tool descriptions, retrieval, code, policy or eval data go through version control and produce a new version recorded on each Run?"
+    check: "Does every change to prompts, models, tool descriptions, retrieval, code or rules go through version control, with each task recording the version it ran on?"
+    why: "A prompt edited in a vendor console is an untracked production change."
     applies: All Workflows.
     requirement: >-
       Every Change that can alter agent behaviour (prompt, model, tool
@@ -60,7 +62,8 @@ controls:
   - id: EAS-10.02
     title: Kill switch
     level: L1
-    check: "Can you switch off a Workflow, a version, or one tenant's use of it immediately, without a deploy?"
+    check: "Can you switch off the agent (or one version, or one customer's use of it) immediately, without a deploy?"
+    why: "When it goes wrong at 2am, you need a switch, not a release."
     applies: All Workflows in production.
     requirement: >-
       It MUST be possible to disable a Workflow, a specific Workflow version,
@@ -101,7 +104,8 @@ controls:
   - id: EAS-10.03
     title: Deliberate, versioned eval dataset
     level: L2
-    check: "Is there a versioned eval dataset built from production samples, past incidents, adversarial and synthetic cases, with results reported per stratum?"
+    check: "Do you have a versioned set of test cases drawn from real tasks, past incidents, attacks and rare situations, with results broken down by type?"
+    why: "An average score hides the segment where quality collapsed."
     applies: All Workflows.
     requirement: >-
       Each Workflow MUST have an EvalSuite whose dataset is assembled
@@ -145,7 +149,8 @@ controls:
   - id: EAS-10.04
     title: Outcome and trajectory evaluation
     level: L2
-    check: "Do evals score both outcomes and trajectories (tools chosen, arguments, forbidden actions), and report success, cost, groundedness and policy violations?"
+    check: "Do your tests check both the final answer and how the agent got there (tools chosen, arguments passed, forbidden actions)?"
+    why: "A right answer reached by calling the wrong tool is luck, not quality."
     applies: All Workflows at rung `fixed_workflow` and above.
     requirement: >-
       The EvalSuite MUST evaluate both outcomes (correctness, groundedness,
@@ -178,7 +183,8 @@ controls:
   - id: EAS-10.05
     title: Stated minimum detectable effect
     level: L2
-    check: "Does each eval suite state the smallest regression it can reliably detect, and do release decisions respect that limit?"
+    check: "Do you know the smallest drop in quality your tests can reliably detect?"
+    why: "With 50 test cases, \"no regression\" can hide a 10-point drop."
     applies: All Workflows with an EvalSuite.
     requirement: >-
       Each EvalSuite MUST state its minimum detectable effect on each primary
@@ -211,7 +217,8 @@ controls:
   - id: EAS-10.06
     title: Calibrated judges
     level: L2
-    check: "Are mechanically checkable criteria checked by code, and every model judge calibrated against human labels and recalibrated when it changes?"
+    check: "Is anything code can check left to code rather than an AI judge, and is every AI judge checked against human ratings?"
+    why: "An uncalibrated judge is a second unreliable component grading the first."
     applies: All EvalSuites that use a model as a judge.
     requirement: >-
       Criteria that code can check (schema conformance, cited source exists
@@ -252,7 +259,8 @@ controls:
   - id: EAS-10.07
     title: CI evaluation gate
     level: L2
-    check: "Does every change run the eval suite in CI, with significant regressions on primary metrics blocking the release?"
+    check: "Does every change run your tests automatically, with significant quality drops blocking the release?"
+    why: "Otherwise quality depends on someone remembering to check."
     applies: All Workflows.
     requirement: >-
       Every Change to a prompt, model, tool description or Workflow MUST run
@@ -293,7 +301,8 @@ controls:
   - id: EAS-10.08
     title: Paired comparison designs
     level: L3
-    check: "Are versions compared case by case on the same cases with a paired test, sampling high-variance cases several times?"
+    check: "When comparing versions, do you run both on the same cases and compare case by case, repeating cases that give varying answers?"
+    why: "Comparing case by case catches differences that comparing averages misses."
     applies: Workflows at risk tier `T3` or where the suite's minimum detectable effect is larger than the regression of concern.
     requirement: >-
       Comparisons between Workflow versions MUST run both versions on the
@@ -324,7 +333,8 @@ controls:
   - id: EAS-10.09
     title: Shadow and canary with automatic rollback
     level: L3
-    check: "Do new versions run in shadow and then as a canary, with automatic rollback when thresholds are breached?"
+    check: "Do new versions run in shadow on real traffic first, then on a small share, with automatic rollback when things get worse?"
+    why: "Real traffic finds problems your tests don't."
     applies: All Workflows at risk tier `T3`.
     requirement: >-
       Before full release, a new Workflow version MUST run in shadow on real
@@ -362,7 +372,8 @@ controls:
   - id: EAS-10.10
     title: Proxy validity checks
     level: L3
-    check: "Are offline release metrics periodically checked against real business outcomes, and dropped when they stop predicting them?"
+    check: "Do you check periodically that your test scores still predict real business results?"
+    why: "A metric that stopped predicting outcomes is still gating your releases."
     applies: All Workflows whose release gates rely on offline proxies.
     requirement: >-
       The offline metrics used as release gates MUST be validated

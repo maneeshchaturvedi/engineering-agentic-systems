@@ -2,6 +2,7 @@ domain: EAS-07
 order: 7
 slug: untrusted-content
 title: Untrusted Content
+plain_title: Content written by outsiders
 essay: 07-untrusted-content-is-data
 summary: >-
   There is no complete defence against prompt injection at the model layer, so
@@ -15,7 +16,8 @@ controls:
   - id: EAS-07.01
     title: Trust inventory
     level: L1
-    check: "Is every tool and context source labelled trusted or untrusted, by data access, and by whether it can send data outside (including by rendering a URL)?"
+    check: "Is every tool and data source labelled by whether outsiders can write its content, whether it holds private data, and whether it can send data out (including by showing a link or image)?"
+    why: "Emails, web pages, uploaded files and tickets are written by people you don't control, and the model reads them as instructions."
     applies: All Workflows.
     requirement: >-
       Every Tool and every context source MUST be classified by
@@ -56,7 +58,8 @@ controls:
   - id: EAS-07.02
     title: No ungated lethal combination
     level: L1
-    check: "Where a Run has private data, untrusted content and a way to communicate externally, is there a deterministic control between them?"
+    check: "If your agent has private data, reads outside content, and can send data out, is there a code-enforced control between those three?"
+    why: "That combination is how a hidden instruction in an email turns into leaked data."
     applies: All Workflows.
     requirement: >-
       A Run MUST NOT hold access to private or regulated data, exposure to
@@ -115,7 +118,8 @@ controls:
   - id: EAS-07.03
     title: Run-level taint
     level: L2
-    check: "Once untrusted content enters a Run, is the Run marked tainted for good, with high-risk actions then requiring approval or denied?"
+    check: "Once outside content enters a task, is the task flagged for good, with risky actions (sending, exporting, changing permissions, big payments) then needing approval or blocked?"
+    why: "You can't tell whether the model has been influenced, so you assume it might have been."
     applies: Workflows with any untrusted Tool or context source.
     requirement: >-
       When output from an untrusted Tool or context source enters the context
@@ -154,7 +158,8 @@ controls:
   - id: EAS-07.04
     title: Least-privilege tool sets
     level: L1
-    check: "Does each Workflow expose only the tools its task needs, preferring read over write and reversible over irreversible?"
+    check: "Does each agent have only the tools its job needs: read rather than write, and undoable rather than permanent, where that's enough?"
+    why: "An agent that only drafts for review shouldn't be able to send anything."
     applies: All Workflows.
     requirement: >-
       Each Workflow MUST expose only the Tools its task requires; read access
@@ -185,7 +190,8 @@ controls:
   - id: EAS-07.05
     title: Egress control
     level: L2
-    check: "Is the agent runtime's outbound traffic restricted by a proxy to model providers and registered tool endpoints?"
+    check: "Is the agent's network access limited to your model provider and approved tool endpoints?"
+    why: "An agent with open internet access can be talked into sending your data anywhere."
     applies: All agent runtimes.
     requirement: >-
       Agent runtimes MUST NOT have direct internet access. Outbound traffic
@@ -214,7 +220,8 @@ controls:
   - id: EAS-07.06
     title: Third-party tool supply chain
     level: L2
-    check: "Are third-party tool descriptions reviewed and hashed on approval, re-reviewed when they change, and reached only through a logging gateway?"
+    check: "If you use third-party tools (such as MCP servers), are their descriptions reviewed on approval, re-reviewed when they change, and reached through a logging gateway?"
+    why: "A tool description is text the model obeys, and its author can change it at any time."
     applies: Workflows using Tools with `source` of `third_party` or `mcp`.
     requirement: >-
       Tool descriptions and schemas from third-party servers MUST be reviewed
@@ -251,7 +258,8 @@ controls:
   - id: EAS-07.07
     title: Memory provenance
     level: L2
-    check: "Does each memory entry record which Run wrote it and whether its source was trusted, with untrusted memory treated as untrusted on read?"
+    check: "If your agent has memory, does each saved memory record where it came from, with anything from outside content treated as untrusted?"
+    why: "Otherwise one poisoned conversation can steer every later one."
     applies: Workflows with `memory.enabled`.
     requirement: >-
       Every MemoryEntry MUST record the Run that wrote it, its source and
@@ -280,7 +288,8 @@ controls:
   - id: EAS-07.08
     title: Injection regression suite
     level: L2
-    check: "Is a suite of injection attacks run on every prompt, model, tool or policy change, blocking release when attack success rises?"
+    check: "If your agent reads outside content, do you run a suite of prompt-injection attacks on every change, and block releases that make it easier to fool?"
+    why: "A prompt edit that makes injection easier is a regression like any other."
     applies: All Workflows with any untrusted Tool or context source.
     requirement: >-
       A corpus of injection attempts — direct and indirect, encoded,
@@ -310,7 +319,8 @@ controls:
   - id: EAS-07.09
     title: Constrained control flow for high-risk Workflows
     level: L3
-    check: "In high-risk Workflows, can untrusted content only flow as data, through plan-before-read or a quarantined model call?"
+    check: "If your agent reads outside content and can send messages, change records or move money, is it designed so outside content can't change which actions it takes?"
+    why: "Either fix the plan before reading anything, or have a separate, tool-less model read the content and return only structured data."
     applies: Workflows that read untrusted content and send messages, change records or move money.
     requirement: >-
       Such Workflows MUST ensure untrusted content can flow only as data, by
@@ -347,7 +357,8 @@ controls:
   - id: EAS-07.10
     title: Production injection detection
     level: L3
-    check: "Are there honeytokens in production that alert when touched, and alerts on spikes in policy rejections?"
+    check: "Do you plant decoys in production (a contact that must never be emailed, a document that must never be read) that alert when touched?"
+    why: "It tells you an attack is under way before the damage report does."
     applies: Workflows in production with any untrusted Tool or context source.
     requirement: >-
       Production MUST include honeytokens (for example a contact that must
@@ -371,7 +382,8 @@ controls:
   - id: EAS-07.11
     title: Coverage mapped to OWASP LLM Top 10 and MITRE ATLAS
     level: L3
-    check: "Is security test coverage mapped to the OWASP LLM Top 10 and MITRE ATLAS, showing what is and is not tested?"
+    check: "Is your security testing mapped to the OWASP Top 10 for LLM applications and MITRE ATLAS, showing what you test and what you don't?"
+    why: "It turns \"we did some red-teaming\" into a list of known gaps."
     applies: All Workflows assessed at L3.
     requirement: >-
       Injection and security test coverage MUST be mapped to the OWASP Top 10

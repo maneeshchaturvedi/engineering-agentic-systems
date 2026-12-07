@@ -2,6 +2,7 @@ domain: EAS-03
 order: 3
 slug: actions
 title: Actions as Data
+plain_title: Taking actions safely
 essay: 03-actions-are-data-before-they-are-effects
 summary: >-
   The model produces decisions about effects, not effects. Each side effect is
@@ -12,7 +13,8 @@ controls:
   - id: EAS-03.01
     title: Effect classification of every Tool
     level: L1
-    check: "Is every tool labelled none, reversible, reversible-delayed or irreversible, with anything that cannot be undone labelled irreversible?"
+    check: "Is every tool labelled by what it can do to the world (nothing, something undoable, something cancellable for a while, or something permanent)?"
+    why: "A sent email or a bank transfer can't be undone, so it can only be guarded before it happens. You can't guard what you haven't labelled."
     applies: All Tools exposed to the model.
     requirement: >-
       Every Tool MUST be classified by `effect_class`: `none`, `reversible`,
@@ -42,7 +44,8 @@ controls:
   - id: EAS-03.02
     title: Action ledger
     level: L2
-    check: "Is every side effect written to a durable action ledger as an intent before it is executed?"
+    check: "If your agent takes actions, is each one written to a durable log of intended actions before it is carried out?"
+    why: "Auditing becomes a query instead of an investigation, and approvals, dry runs and rate limits all get a natural home."
     applies: All Workflows with Tools whose `effect_class` is not `none`.
     requirement: >-
       Every side effect MUST be committed as an ActionIntent to a durable
@@ -78,7 +81,8 @@ controls:
   - id: EAS-03.03
     title: Semantic idempotency keys
     level: L2
-    check: "Does every intent carry an idempotency key built from its purpose (tenant, Run, action, target, position), never from model-written text?"
+    check: "Does each logged action carry a unique key based on what it's for (customer, task, action, target), never on the wording the model wrote?"
+    why: "A retry can produce a slightly different email. A key based on content sees two emails and sends both; a key based on purpose sends one."
     applies: All ActionIntents.
     requirement: >-
       Every ActionIntent MUST carry an idempotency key derived from its
@@ -111,7 +115,8 @@ controls:
   - id: EAS-03.04
     title: Atomic intent commit with checkpoint
     level: L2
-    check: "Is the intent written in the same transaction as the checkpoint that records the decision behind it?"
+    check: "Is each action logged in the same database transaction as the saved progress that led to it?"
+    why: "Otherwise a crash between the two either forgets a decision or repeats it."
     applies: All Workflows with an action ledger and durable state.
     requirement: >-
       The write of an ActionIntent to the ledger MUST occur in the same
@@ -141,7 +146,8 @@ controls:
   - id: EAS-03.05
     title: Separate executor recording external reference
     level: L2
-    check: "Does a separate executor perform committed intents and record the external system's reference for each?"
+    check: "Does a separate, simple component carry out logged actions and record the external system's reference for each one?"
+    why: "A boring, reliable component between the model and the world is what keeps \"what did we actually do?\" answerable."
     applies: All Workflows with an action ledger.
     requirement: >-
       ActionIntents MUST be performed by an executor separate from the
@@ -172,7 +178,8 @@ controls:
   - id: EAS-03.06
     title: Exactly-once at the far end
     level: L2
-    check: "Can each intent produce at most one effect at the target, with any remaining uncertainty window documented?"
+    check: "Can each logged action happen at most once at the other end, even if your system crashes and retries, and is any remaining gap documented?"
+    why: "Duplicate refunds and double-sent emails come from retries nobody designed for."
     applies: All Tools whose `effect_class` is not `none`.
     requirement: >-
       The executor MUST ensure each ActionIntent produces at most one effect
@@ -210,7 +217,8 @@ controls:
   - id: EAS-03.07
     title: Approval as a ledger state transition
     level: L2
-    check: "Is human approval a ledger state change from proposed to approved, rather than a process waiting in memory?"
+    check: "If actions need human approval, are they stored as \"proposed\" and only carried out once marked \"approved\", rather than holding a process open while someone decides?"
+    why: "People take hours to approve things. A process held open that long gets lost in the next restart or deploy."
     applies: All Tools whose `approval` is `human`.
     requirement: >-
       An action requiring human approval MUST be committed to the ledger in
@@ -242,7 +250,8 @@ controls:
   - id: EAS-03.08
     title: Irreversible last, behind a gate
     level: L2
-    check: "Do irreversible effects come last, behind a policy check (and approval where stakes are high), with compensations for reversible ones run through the ledger?"
+    check: "In multi-step tasks, do permanent actions come last, behind a check (and human approval where the stakes are high), with an undo step ready for the earlier ones?"
+    why: "If anything fails before the last gate, everything can still be undone."
     applies: Workflows that perform more than one effect, or any `irreversible` effect.
     requirement: >-
       In a multi-step Workflow, reversible effects MUST be ordered before
@@ -280,7 +289,8 @@ controls:
   - id: EAS-03.09
     title: Effect pacing in the executor
     level: L2
-    check: "Are rate limits on real-world effects (messages per hour, per account) enforced in the executor?"
+    check: "Are limits on real-world actions (such as messages per hour) enforced by the component that carries them out, not left to the model?"
+    why: "Pacing has to govern what actually happens in the world, however fast the agent thinks."
     applies: Workflows whose effects are subject to external rate expectations (for example outbound messaging).
     requirement: >-
       Rate limits on real-world effects (for example messages per hour per
@@ -302,7 +312,8 @@ controls:
   - id: EAS-03.10
     title: Dry-run mode
     level: L3
-    check: "Can the Workflow run with the executor switched off, so intents are recorded for inspection but nothing happens?"
+    check: "Can you run the agent with actions switched off, and see exactly what it would have done?"
+    why: "It's the safest way to try a new prompt or model on real tasks."
     applies: All Workflows with an action ledger.
     requirement: >-
       It MUST be possible to run a Workflow with the executor disabled, so

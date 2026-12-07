@@ -2,6 +2,7 @@ domain: EAS-04
 order: 4
 slug: enforcement
 title: Enforcement Outside the Model
+plain_title: Rules enforced in code
 essay: 04-enforce-outside-the-model
 summary: >-
   A prompt expresses intent; it is not a control. Every rule that matters is
@@ -14,7 +15,8 @@ controls:
   - id: EAS-04.01
     title: Prompt rules have code backstops
     level: L1
-    check: "Is every prompt rule about privacy, money, legal obligations or safety also enforced by code outside the model?"
+    check: "Is every instruction in your prompt about money, privacy, legal obligations or safety also enforced by code the model can't talk its way around?"
+    why: "A prompt rule is followed most of the time. At production volume, 99.5% compliance means a steady stream of incidents."
     applies: All Workflows.
     requirement: >-
       Every rule concerning privacy, money, legal obligations or safety that is
@@ -72,7 +74,8 @@ controls:
   - id: EAS-04.02
     title: Policy gate on every ToolRequest
     level: L1
-    check: "Does a deterministic policy gate check every tool call (allowed tool, scopes, argument bounds, taint, rate and spend limits) and fail closed?"
+    check: "Does your own code check every tool call before it runs (allowed tool, sufficient permissions, amounts and recipients within limits, rate and spend limits), and block it when the check itself fails?"
+    why: "This is the control that still holds after every other defence has been bypassed."
     applies: All Workflows that expose Tools to the model.
     requirement: >-
       Every ToolRequest, from every agent and sub-agent in the Run, MUST be
@@ -119,7 +122,8 @@ controls:
   - id: EAS-04.03
     title: Deterministic output checks
     level: L2
-    check: "Before model-drafted content leaves the system, does code check schema, required disclosures, personal data and that citations map to sources?"
+    check: "If the agent sends or publishes text, does code check it first for the right format, required disclosures, stray personal data, and citations that match real sources?"
+    why: "Anything a check can decide mechanically shouldn't be left to a second model's opinion."
     applies: Workflows that send, publish or hand over model-drafted content to people or external systems.
     requirement: >-
       Before model-drafted content leaves the system, deterministic checks MUST
@@ -163,7 +167,8 @@ controls:
   - id: EAS-04.04
     title: Policy as code
     level: L2
-    check: "Are policies in version control, reviewed, deployed through the normal pipeline, and unit-tested with allow, block and adversarial cases?"
+    check: "Are your guardrail rules in version control, reviewed, deployed like other code, and tested with cases they must allow and cases they must block?"
+    why: "Guardrails are critical code. An untested one is a guess."
     applies: All Workflows.
     requirement: >-
       Policies MUST be kept in version control, changed only through review by
@@ -199,7 +204,8 @@ controls:
   - id: EAS-04.05
     title: Decision logging with rule id
     level: L2
-    check: "Is every policy decision logged with its outcome, the rule that produced it, where it was enforced and what it concerned?"
+    check: "When a guardrail allows, blocks or escalates something, is that logged with the rule that decided it?"
+    why: "You can then see both what the agent tried and why it was stopped."
     applies: All Workflows.
     requirement: >-
       Every PolicyDecision MUST be recorded with its outcome (`allow`, `deny`,
@@ -225,7 +231,8 @@ controls:
   - id: EAS-04.06
     title: Lowest-layer enforcement
     level: L3
-    check: "Are data visibility, tenant isolation and exfiltration rules enforced at the data layer, network or cloud identity, not only in a tool?"
+    check: "If the agent handles private data or can send data out, are access and isolation rules also enforced by the database, network or cloud permissions, not only inside your tools?"
+    why: "Then a forgotten filter or a tricked tool produces a denied query and an alert, not a breach."
     applies: Workflows with `data_access` of `private` or `regulated`, or with egress-capable Tools.
     requirement: >-
       Rules that protect data visibility, tenant isolation and exfiltration

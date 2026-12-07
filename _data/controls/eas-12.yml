@@ -2,6 +2,7 @@ domain: EAS-12
 order: 12
 slug: observability
 title: Governed Observability
+plain_title: Traces and personal data
 essay: 12-observability-data-is-sensitive-data
 summary: >-
   Agent Traces are designed twice: once to be useful for debugging,
@@ -13,7 +14,8 @@ controls:
   - id: EAS-12.01
     title: Structured trace tree with common schema
     level: L1
-    check: "Does every Run emit a structured trace tree (Run, steps, model and tool calls) carrying tenant, version, tokens, cost and policy decisions?"
+    check: "Does every task produce a structured trace (each step, model call and tool call) with customer, version, tokens, cost and guardrail decisions?"
+    why: "Without it, \"why did the agent do that?\" has no answer."
     applies: All Workflows.
     requirement: >-
       Every Run MUST emit a Trace structured as a tree (Run, Steps, and the
@@ -52,7 +54,8 @@ controls:
   - id: EAS-12.02
     title: No unredacted personal data exported
     level: L1
-    check: "Is personal data redacted in-process before telemetry leaves, or payload capture disabled?"
+    check: "Is personal data removed before traces leave your process, or are full inputs and outputs not captured at all?"
+    why: "Agent traces are full of customer data, and tracing tools are rarely governed like databases."
     applies: All Workflows that handle personal data.
     requirement: >-
       Personal data (names, email addresses, phone numbers, account
@@ -88,7 +91,8 @@ controls:
   - id: EAS-12.03
     title: Metrics by version
     level: L2
-    check: "Are reliability, quality and cost metrics broken down by Workflow, tenant and version, with alerts on cost anomalies?"
+    check: "Are success, quality and cost metrics broken down by agent, customer and version, with alerts on unusual costs?"
+    why: "A regression in one version or for one customer disappears in the overall average."
     applies: All Workflows.
     requirement: >-
       Metrics MUST be derived from Traces and broken down by Workflow, tenant
@@ -121,7 +125,8 @@ controls:
   - id: EAS-12.04
     title: Tiered payload capture
     level: L2
-    check: "Is metadata kept for every Run, with full payloads kept only for errors, rejections, escalations, canaries, flagged Runs and a sample?"
+    check: "Do you keep basic metadata for every task, but full inputs and outputs only for errors, escalations, flagged tasks and a sample?"
+    why: "Keeping everything is costly and risky. Keeping nothing makes debugging impossible."
     applies: All Workflows.
     requirement: >-
       Metadata (timings, token counts, models, Tools called, outcomes, costs)
@@ -157,7 +162,8 @@ controls:
   - id: EAS-12.05
     title: Tokenised redaction with a vault
     level: L2
-    check: "Is personal data in traces replaced by vault tokens, with every re-identification recorded?"
+    check: "Is personal data in traces replaced by tokens stored in a secure vault, with every lookup of the real values recorded?"
+    why: "Engineers can debug without seeing customer data, and anyone who does look leaves a record."
     applies: All Workflows that capture payloads containing personal data.
     requirement: >-
       Redaction MUST replace personal data with tokens referring to entries
@@ -187,7 +193,8 @@ controls:
   - id: EAS-12.06
     title: Trace access governed like customer data
     level: L2
-    check: "Is access to traces limited to the owning team, with cross-tenant and customer-investigation access restricted, logged and time-limited?"
+    check: "Is access to traces limited to the owning team, with any access to a specific customer's data granted for a purpose, time-limited and logged?"
+    why: "Traces hold customer data and deserve the same protection."
     applies: All Workflows.
     requirement: >-
       Access to Traces MUST be restricted to the team that owns the Workflow.
@@ -212,7 +219,8 @@ controls:
   - id: EAS-12.07
     title: Data inventory covers all copies
     level: L2
-    check: "Is there an inventory of every store holding Run-derived data (traces, checkpoints, memory, indexes, eval sets, caches, provider retention, ad-hoc copies)?"
+    check: "Do you have a list of every place data from your agent ends up (traces, saved progress, memory, search indexes, test sets, caches, your provider, ad-hoc copies)?"
+    why: "You can't delete what you can't find."
     applies: All Workflows that handle personal data.
     requirement: >-
       An inventory MUST list every store that holds data derived from Runs:
@@ -243,7 +251,8 @@ controls:
   - id: EAS-12.08
     title: Records tagged with tenant and data subjects; retention per tier
     level: L2
-    check: "Is every record tagged with its tenant and data subjects at write time, with a retention period per storage tier?"
+    check: "Is every stored record tagged with the customer and people it concerns when it's written, with a retention period for each store?"
+    why: "Then deletion is a lookup, not a search through everything."
     applies: All Workflows that handle personal data.
     requirement: >-
       Every record in a store holding Run-derived data MUST be labelled with
@@ -278,7 +287,8 @@ controls:
   - id: EAS-12.09
     title: Tracked, verified deletion
     level: L3
-    check: "Does a deletion request fan out to every store, verify the data is gone and record the evidence?"
+    check: "When someone asks for their data to be deleted, does that reach every store, get verified, and leave a record of proof?"
+    why: "\"We deleted it from the main database\" isn't deletion."
     applies: All Workflows that handle personal data under deletion obligations.
     requirement: >-
       A deletion request MUST create a tracked job that fans out to every
@@ -309,7 +319,8 @@ controls:
   - id: EAS-12.10
     title: Per-tenant encryption keys
     level: L3
-    check: "Are sensitive fields encrypted with per-tenant keys, so a tenant can be removed by destroying its key?"
+    check: "Is sensitive data encrypted with a separate key per customer, so a customer can be removed by destroying their key?"
+    why: "It's the one deletion method that reaches every copy, backups included."
     applies: Multi-tenant platforms holding sensitive Run-derived data.
     requirement: >-
       Sensitive fields in stores holding Run-derived data MUST be encrypted
@@ -334,7 +345,8 @@ controls:
   - id: EAS-12.11
     title: Privacy-safe eval datasets
     level: L2
-    check: "Are eval datasets from production redacted or synthetic, or else tagged by data subject so cases can be removed?"
+    check: "Are test cases built from production data anonymised or synthetic, or else tagged so they can be removed on request?"
+    why: "Test sets are a copy of customer data that privacy reviews often miss."
     applies: All EvalSuites built from production data.
     requirement: >-
       Eval datasets built from production Traces SHOULD be made from redacted

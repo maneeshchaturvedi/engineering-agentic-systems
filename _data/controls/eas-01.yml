@@ -2,6 +2,7 @@ domain: EAS-01
 order: 1
 slug: pattern-selection
 title: Pattern Selection
+plain_title: How much autonomy
 essay: 01-use-the-simplest-pattern-that-works
 summary: >-
   Every Workflow uses the lowest rung on the autonomy ladder that meets its
@@ -13,7 +14,8 @@ controls:
   - id: EAS-01.01
     title: Declared pattern rung
     level: L1
-    check: "Is the Workflow's rung (code, single call, fixed workflow, agent, multi-agent) declared, and does the code actually behave at that rung?"
+    check: "Have you written down how much autonomy your agent has (a single model call, fixed steps, or a model choosing tools in a loop), and does the code match?"
+    why: "Every step up in autonomy costs reliability, speed and money. If nobody named the level, the agent can drift up it without anyone choosing to pay."
     applies: All Workflows.
     requirement: >-
       Every Workflow MUST declare its rung on the autonomy ladder (`code`,
@@ -52,7 +54,8 @@ controls:
   - id: EAS-01.02
     title: Written justification for agent and multi-agent rungs
     level: L1
-    check: "For an agent or multi-agent design, is there a written reason naming what the simpler design could not do?"
+    check: "If the model chooses its own tools in a loop, is there a written reason naming what a simpler, fixed sequence of steps couldn't do?"
+    why: "Agents demo well and their costs only show in production. \"It's more flexible\" isn't a reason."
     applies: All Workflows at rung `agent` or `multi_agent`.
     requirement: >-
       Every Workflow at rung `agent` or `multi_agent` MUST have a written
@@ -85,7 +88,8 @@ controls:
   - id: EAS-01.03
     title: Deterministic policy responses
     level: L1
-    check: "Are eligibility rules, calculations, compliance checks and legally required actions decided by code, with the model only classifying input?"
+    check: "Are rules that must be exactly right (eligibility, calculations, compliance, honouring an unsubscribe) decided by code, with the model only interpreting the input?"
+    why: "A model that's right 98% of the time adds a 2% error rate to a problem that had none."
     applies: All Workflows that use a model.
     requirement: >-
       Logic that is known and must be exactly right (eligibility rules,
@@ -125,7 +129,8 @@ controls:
   - id: EAS-01.04
     title: Justified agent boundaries in multi-agent designs
     level: L2
-    check: "Does every split between agents buy context isolation, permission separation, real parallelism or separate ownership, rather than mirroring job titles?"
+    check: "If you use several agents, does each split between them buy something concrete (separate permissions, separate context, real parallel work, separate owning teams) rather than mirroring job titles?"
+    why: "Every hand-off loses context and adds cost and latency. \"Researcher, writer, manager\" describes an org chart, not a technical need."
     applies: All Workflows at rung `multi_agent`.
     requirement: >-
       Every boundary between agents in a `multi_agent` Workflow MUST be
@@ -164,7 +169,8 @@ controls:
   - id: EAS-01.05
     title: Comparative evidence for climbing a rung
     level: L3
-    check: "Was a simpler version built and evaluated on the same cases, and did the more autonomous one win on something that matters?"
+    check: "Before choosing an agent, did you build the simpler version too, test both on the same cases, and keep the agent only because it won on something that matters?"
+    why: "The constrained version often matches the agent on quality at a fraction of the cost. A test settles that better than an argument."
     applies: All Workflows at rung `agent` or `multi_agent`.
     requirement: >-
       Before a Workflow is placed at rung `agent` or `multi_agent`, a
