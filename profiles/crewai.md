@@ -213,6 +213,7 @@ The order in which `@on` and `@fail_closed` compose works as written: `@on` regi
 | [EAS-10.02](../spec/controls/evidence-gated-change.html) | A fail-closed `EXECUTION_START` hook reads a flag store (workflow, version, tenant) and raises `HookAborted("kill_switch", ...)`. Standalone `Agent.kickoff()` entry points check the flag in code. |
 | [EAS-12.01](../spec/controls/observability.html) | Register `CrewAIInstrumentor` (or OpenLIT) with your tracer provider, open an `eas.run` root span around `kickoff()`, and add `eas.*` attributes from hooks as tabled above. |
 | [EAS-12.02](../spec/controls/observability.html) | Set `CREWAI_TRACING_ENABLED=false`, `share_crew=False` and `CREWAI_DISABLE_TELEMETRY=true` (or keep telemetry after a documented review), add an in-process redacting `SpanProcessor` before any exporter, and avoid `output_log_file`/`verbose=True` in production. |
+| [EAS-03.11](../spec/controls/actions.html#eas-03-11), [EAS-03.12](../spec/controls/actions.html#eas-03-12), [EAS-13.01](../spec/controls/feedback.html#eas-13-01), [EAS-13.02](../spec/controls/feedback.html#eas-13-02) | Framework-independent. Losses and each Tool's `reaches` go in the manifest; check heartbeats come from CI and scheduled jobs; outcomes are read back from the target system by the executor or the Tool, outside the agent loop. |
 
 ## Sources
 

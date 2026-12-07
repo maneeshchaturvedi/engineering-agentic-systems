@@ -154,6 +154,7 @@ Adding `eas.*` attributes:
 | [EAS-10.01](../spec/controls/evidence-gated-change.html) | All prompts/models/tool descriptions in VCS; manage Assistants through the API from CI, not the UI. |
 | [EAS-10.02](../spec/controls/evidence-gated-change.html) | `before_agent` (or first node) reads a remote flag keyed by workflow/version/tenant and jumps to `end` with status `cancelled`. |
 | [EAS-12.01](../spec/controls/observability.html), [EAS-12.02](../spec/controls/observability.html) | Enable OTel export, add `eas.*` attributes in middleware, and set `LANGSMITH_HIDE_INPUTS/OUTPUTS=true` or an anonymizer before any export. |
+| [EAS-03.11](../spec/controls/actions.html#eas-03-11), [EAS-03.12](../spec/controls/actions.html#eas-03-12), [EAS-13.01](../spec/controls/feedback.html#eas-13-01), [EAS-13.02](../spec/controls/feedback.html#eas-13-02) | Framework-independent. Losses and each Tool's `reaches` go in the manifest; check heartbeats come from CI and scheduled jobs; outcomes are read back from the target system by the executor or the Tool, outside the agent loop. |
 
 ```python
 from langchain.agents import create_agent

@@ -44,7 +44,7 @@ stages:
       - Deterministic application code that owns control flow and validates the model's output against a schema.
       - A model client with explicit timeouts and a single retry layer.
       - Tracing with in-process redaction, a labelled evaluation set run in CI, and a kill switch.
-    controls: [EAS-01.01, EAS-01.03, EAS-05.03, EAS-05.08, EAS-10.01, EAS-10.02, EAS-12.01, EAS-12.02]
+    controls: [EAS-01.01, EAS-01.03, EAS-05.03, EAS-05.08, EAS-10.01, EAS-10.02, EAS-12.01, EAS-12.02, EAS-13.01]
     next: >-
       Climb only when one call cannot do the job: the work needs several steps
       in a known order, or a step needs data the input does not carry.
@@ -119,7 +119,7 @@ stages:
       - An agent loop with hard limits on steps, tokens, wall time and per-tool calls, and loop detection.
       - A tool interception hook — in-process at first — enforcing tool contracts and output size limits with explicit truncation.
       - Identity taken from the Run's context, never from tool arguments.
-    controls: [EAS-01.02, EAS-02.01, EAS-02.02, EAS-05.01, EAS-05.02, EAS-05.05, EAS-05.06, EAS-05.10, EAS-06.01, EAS-06.02, EAS-08.01]
+    controls: [EAS-01.02, EAS-02.01, EAS-02.02, EAS-05.01, EAS-05.02, EAS-05.05, EAS-05.06, EAS-05.10, EAS-06.01, EAS-06.02, EAS-08.01, EAS-03.12]
     next: >-
       The moment a tool can change something, send something or read content
       someone outside wrote, the Workflow becomes T2 and the next stage applies.
@@ -159,7 +159,7 @@ stages:
       - An action ledger, executor and approval queue — effects become committed intents executed exactly once.
       - Run taint after untrusted reads, and an egress proxy so the runtime can only reach approved destinations.
       - Per-Run delegated credentials from an identity broker; synchronous checkpoints; an evaluation gate with a stated minimum detectable effect.
-    controls: [EAS-03.02, EAS-03.03, EAS-03.06, EAS-03.07, EAS-04.01, EAS-04.02, EAS-06.03, EAS-06.13, EAS-07.02, EAS-07.03, EAS-07.05, EAS-09.04, EAS-10.05, EAS-10.07]
+    controls: [EAS-03.02, EAS-03.03, EAS-03.06, EAS-03.07, EAS-04.01, EAS-04.02, EAS-06.03, EAS-06.13, EAS-07.02, EAS-07.03, EAS-07.05, EAS-09.04, EAS-10.05, EAS-10.07, EAS-03.11, EAS-13.02, EAS-13.03, EAS-13.04, EAS-13.05]
     next: >-
       Split into several agents only for a concrete reason: context isolation,
       permission separation, genuine parallelism or independent ownership.
@@ -215,7 +215,7 @@ stages:
       - Quarantined processing of untrusted content into schema-constrained output.
       - Third-party tool servers behind the gateway, with reviewed and pinned descriptions.
       - Long-term memory with provenance, so an injection cannot become persistent.
-    controls: [EAS-01.04, EAS-06.04, EAS-06.10, EAS-07.06, EAS-07.07, EAS-07.09, EAS-08.07]
+    controls: [EAS-01.04, EAS-06.04, EAS-06.10, EAS-07.06, EAS-07.07, EAS-07.09, EAS-08.07, EAS-13.06, EAS-13.07, EAS-13.08]
     next: >-
       When several teams run Workflows on shared capacity and data, the
       guarantees move into a platform.

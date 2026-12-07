@@ -69,6 +69,14 @@ And some actions are simply **irreversible**: an email delivered, a public post 
 
 For irreversible actions, the architecture has to put its caution *before* the action. That leads to an ordering principle worth stating explicitly: in a multi-step workflow, do all the reversible work first and the irreversible step last, behind a gate. If anything fails before the gate, everything can be undone. The gate itself — policy checks, and for high-stakes cases a human approval — is the last point at which a mistake can be caught.
 
+## Know what must not happen, and how far each action reaches
+
+Classifying actions presumes you know which outcomes matter. That list is worth writing before any classification: the specific outcomes this agent must never cause, agreed with the people who would bear them. "The agent refunds an order to the wrong customer" is useful; "the agent does something bad" is not. Each outcome on the list should trace to the gate, policy or limit that prevents it. An outcome with nothing behind it is a gap, and an outcome whose only defence is a sentence in the prompt is the gap [Principle 4]({{ '/essays/04-enforce-outside-the-model.html' | relative_url }}) warns about.
+
+The second thing classification presumes is that a Tool's effect stops where its code stops. It often doesn't. A coding agent's permission is "push a commit." The commit triggers CI, CI executes the code with secrets in its environment, one of those secrets deploys to staging, and staging shares a network with production. The Tool looks reversible; what it can reach is the production database. A refund Tool's effect continues into the ledger, the revenue report and the forecast built from it. An invoice-approval Tool's effect ends in a wire transfer that has settled.
+
+Each of these chains runs through systems that trust their input: CI trusts that code is safe to run, the payment batch trusts that approved invoices should be paid. Classify a Tool by the furthest effect it can reach through them, not by the call it makes, and record the chain in the Tool inventory so the next reviewer does not have to rediscover it.
+
 ## Does the ledger become a bottleneck?
 
 This is the question an infrastructure-minded reviewer will ask, and the answer is reassuring. The ledger records one row per *side effect*, which is orders of magnitude fewer than model calls or state checkpoints. A system making hundreds of model calls per second might perform a few actions per second. It is an ordinary transactional workload, comfortably handled by a relational database partitioned by tenant. And because it doubles as the audit log, it replaces infrastructure you would have had to build anyway.

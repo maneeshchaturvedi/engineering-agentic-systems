@@ -6,7 +6,7 @@ section: Essays
 
 # Essays
 
-LLM-based agents put a nondeterministic, persuadable component at the centre of our systems: the part that decides what happens next. This series argues for one design stance: **the model proposes; a deterministic system disposes.** An introduction explains what agents do to distributed systems, and twelve principles show how to build around them.
+LLM-based agents put a nondeterministic, persuadable component at the centre of our systems: the part that decides what happens next. This series argues for one design stance: **the model proposes; a deterministic system disposes.** An introduction explains what agents do to distributed systems, and thirteen principles show how to build around them.
 
 Each principle is the rationale for one domain of the [EAS specification]({{ '/spec/' | relative_url }}).
 

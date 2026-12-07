@@ -1,0 +1,267 @@
+domain: EAS-13
+order: 13
+slug: feedback
+title: Feedback Integrity
+plain_title: Checks that keep working
+essay: 13-keep-feedback-independent-and-alive
+summary: >-
+  What the system learns about its agent comes from channels independent of
+  the agent, fast enough for the authority it holds, and every check the
+  design relies on is itself watched, so that a control that stops working is
+  noticed rather than assumed.
+
+controls:
+  - id: EAS-13.01
+    title: Absence detection for every check
+    level: L1
+    check: "Would you find out if one of your checks (an eval, a CI gate, a scheduled scan, a reviewer) quietly stopped running?"
+    why: "A check that stopped running never fails. Without a heartbeat, a missing check looks exactly like a passing one."
+    applies: All Workflows in production.
+    requirement: >-
+      Every check the Workflow's conformance relies on (evaluation and
+      injection suites, CI gates, policy tests, scheduled monitors and jobs,
+      human approval) MUST leave a record each time it runs, stating which
+      check, when, against which version or subject, and its verdict. A
+      scheduled job MUST verify that every expected record arrived within the
+      check's declared interval, and a missing record MUST alert with the same
+      severity as a failure. For release gates, every change that reached
+      production MUST have a record from every required check.
+    rationale: >-
+      Monitoring tuned for failures cannot see a check that stopped. The
+      evaluation suite removed by a CI refactor produces no failures, and
+      everyone continues to believe the release gate exists.
+    evidence:
+      declared: "`enforcers[]` lists every check with its `signal` and `max_interval_s`."
+      static: A scheduled job compares the latest record of each declared enforcer with its interval and fails on any gap.
+      runtime: Every declared enforcer has an `eas.enforcer` span or equivalent record within `max_interval_s`; every deployed version has a passing record from each required gate.
+      attested: When did the absence check last fire, and what had stopped?
+    remediation:
+      scope: local
+      guidance: >-
+        List the checks in the manifest, emit a record from each run, and add
+        a scheduled job that fails when any record is overdue or when a
+        deployed change lacks a record from a required gate.
+    components: [telemetry-pipeline, release-control]
+    see_also: [EAS-10.07, EAS-13.07]
+    section: watch-for-absence-as-well-as-failure
+
+  - id: EAS-13.02
+    title: Outcomes confirmed from the affected system
+    level: L1
+    check: "When the agent says an action succeeded, do you confirm it in the system it acted on, rather than taking the agent's word for it?"
+    why: "The agent's summary comes from the same process that made the mistake. An agent that misunderstood its task will report the misunderstanding accurately."
+    applies: All Workflows with any Tool whose `effect_class` is not `none`.
+    requirement: >-
+      The success or failure of every effect, and of the task as reported to
+      the Principal or recorded for other systems, MUST be established from the
+      system the effect happened in: the target's record for the executor's
+      `external_ref`, a read-back of the changed record, the CI result, the
+      ticket state. The model's account of what it did MAY be shown to people
+      but MUST NOT be recorded as the outcome.
+    rationale: >-
+      A channel produced by the thing it reports on is most accurate when it
+      is least needed. Completion is never observed directly; it is a belief,
+      and the only belief worth recording is one formed from the consequence.
+    evidence:
+      static: Task outcome and intent completion are set from target-system responses or read-backs, not from model output.
+      runtime: "`eas.execute` spans carry `eas.intent.confirmed = true` before the intent is marked complete; Run outcome is not derived from a model span."
+    remediation:
+      scope: local
+      guidance: >-
+        After each effect, read the result back from the target by its
+        external reference before marking the intent complete, and derive the
+        Run's reported outcome from those confirmations.
+    components: [executor]
+    see_also: [EAS-03.05, EAS-03.06]
+    section: the-agents-account-of-its-run-is-a-claim
+
+  - id: EAS-13.03
+    title: Mechanism-independent verification
+    level: L2
+    check: "Does every check that verifies the model's work include at least one that works differently from the model (code, a test suite, a static analyser, the system of record), not just more samples or another model of the same kind?"
+    why: "Copies of the same model fail the same way at the same time. Their agreement is one opinion repeated, and under prompt injection it is worse than one."
+    applies: Workflows that verify or gate model output (release gates, output checks, self-checks, multi-agent review).
+    requirement: >-
+      Every check used to gate a release or verify an action or output MUST
+      include at least one input whose failure modes are independent of the
+      model being checked, which means a different mechanism: deterministic
+      code, a test suite, static analysis, a consequence read from the system
+      of record, or a person. Repeated samples of the same model
+      (self-consistency), debate between instances of the same model, and
+      judges from the same model family MUST NOT be counted as independent
+      verification, and their agreement MUST NOT be reported as confidence.
+    rationale: >-
+      Voting buys reliability only when the voters fail independently.
+      Replicas that share weights or training data share their errors, so
+      their agreement is high exactly where they are systematically wrong.
+    evidence:
+      declared: "Each entry in `enforcers[]` that gates or verifies model output declares its `mechanism`, and at least one per gate is other than `model`."
+      static: No gate or verification step whose only inputs are samples or judges from the model family under test.
+      attested: For each gate, what would make it pass a wrong answer, and does any other input fail for a different reason?
+    remediation:
+      scope: structural
+      guidance: >-
+        Add a check of a different mechanism alongside each model-based one,
+        starting with deterministic checks of anything code can decide, and
+        stop presenting ensemble agreement as a confidence score.
+    components: [eval-platform, policy-engine]
+    see_also: [EAS-04.03, EAS-10.06]
+    section: agreement-between-copies-is-one-observation
+
+  - id: EAS-13.04
+    title: Feedback keeps pace with action
+    level: L2
+    check: "Is there a limit on how many actions the agent can take before a check has looked at the earlier ones, and does the agent wait when it reaches it?"
+    why: "An agent pushing a commit a minute against an eight-minute CI run builds on states no check has seen. When feedback can't keep up, narrow what the agent can do per step."
+    applies: Workflows at rung `agent` or `multi_agent` with any Tool whose `effect_class` is not `none`.
+    requirement: >-
+      For each effectful Tool, the Workflow MUST declare the maximum number of
+      its actions that may occur before a verifying check has observed them,
+      derived from how hard the resulting loss is to undo. The orchestrator
+      MUST stop further such actions once the limit is reached until the
+      check's verdict arrives. Where no available check is fast enough for the
+      declared limit, the Tool's authority per action MUST be narrowed until it
+      is.
+    rationale: >-
+      A check that runs slower than the agent acts cannot enforce anything on
+      the actions in between, and each unchecked action builds on the
+      unverified results of the ones before.
+    evidence:
+      declared: "`tools[].unverified_action_limit` is set for every effectful Tool."
+      static: The orchestrator counts unverified actions per Tool and blocks or waits at the limit.
+      runtime: No Run has more consecutive `eas.execute` spans for a Tool than its limit without an intervening `eas.enforcer` verdict.
+    remediation:
+      scope: local
+      guidance: >-
+        Make the agent wait for the verifying check (CI result, review, read-
+        back) before the next effect of the same kind, or reduce what each
+        action can change so the existing check is fast enough.
+    components: [orchestrator, executor]
+    see_also: [EAS-03.09, EAS-05.05]
+    section: feedback-has-to-keep-pace-with-action
+
+  - id: EAS-13.05
+    title: Human approval measured as a check
+    level: L2
+    check: "Do you limit human approval to the actions that need it, record what each approver checked, and watch approval rates and review times for signs of rubber-stamping?"
+    why: "A reviewer who approves forty fine proposals a day learns to approve. The audit log still shows a human in the loop."
+    applies: Workflows with any Tool whose `approval` is `human` or `policy`.
+    requirement: >-
+      Human approval MUST be limited to actions whose policy requires it.
+      Each approval record MUST state what the approver checked, in a
+      structured form that can be compared with the proposal. Approval volume
+      per approver, time to decision and rejection rate MUST be tracked over
+      time, and a sustained period with no rejections, or decision times too
+      short for the proposal's size, MUST trigger a review of the gate.
+      Approvers SHOULD rotate.
+    rationale: >-
+      Approval quality decays predictably under a high base rate of correct
+      proposals, and the decayed approver leaves a complete audit trail that
+      looks exactly like oversight. Structural changes to the work last longer
+      than exhortation.
+    evidence:
+      declared: Policies state which actions require human approval.
+      static: The approval interface requires a structured statement of what was checked.
+      runtime: Per-approver approval counts, decision latency and rejection rate are reported; alerts exist for zero-rejection windows.
+      attested: How many proposals does each approver see per day, and when did a review last reject one?
+    remediation:
+      scope: local
+      guidance: >-
+        Route only policy-required actions to people, add a "what I checked"
+        field to approvals, and add approver metrics and a zero-rejection alert
+        to the dashboards the owning team already watches.
+    components: [approval-service]
+    see_also: [EAS-03.07, EAS-04.02]
+    section: the-human-approver-decays-fastest
+
+  - id: EAS-13.06
+    title: Checks proven able to fail
+    level: L2
+    check: "Do you periodically feed each check something it must reject (a known-bad change, a request a rule must deny) to prove it still can?"
+    why: "A rule that hasn't blocked anything in six months is either guarding nothing that goes wrong or no longer guarding anything. Only a known-bad case tells you which."
+    applies: All Workflows in production.
+    requirement: >-
+      The rejection or failure rate of every declared check MUST be tracked.
+      Each check MUST be exercised on a schedule with at least one known-bad
+      case it is required to reject, and a check that passes its known-bad
+      case MUST be treated as failed. A check with no rejections over a defined
+      window SHOULD be reviewed for whether it still tests what the Workflow
+      does.
+    rationale: >-
+      A check can run on time and still have stopped working: a rule that
+      never matches, a suite that tests code paths the agent no longer takes.
+      Liveness shows that a check ran; a known-bad case shows that it can
+      still say no.
+    evidence:
+      declared: Each entry in `enforcers[]` names its known-bad case.
+      static: Scheduled jobs submit the known-bad cases and fail when any is accepted.
+      runtime: Known-bad cases are rejected on every scheduled run; rejection rates per check are reported.
+    remediation:
+      scope: local
+      guidance: >-
+        Write one known-bad case per check (a policy-violating request, a
+        change the gate must block, an eval case that must fail), run them on
+        a schedule, and alert when one is accepted.
+    components: [eval-platform, policy-engine]
+    see_also: [EAS-04.04, EAS-07.08, EAS-13.01]
+    section: the-check-that-never-says-no
+
+  - id: EAS-13.07
+    title: Design reconciled with the running system
+    level: L2
+    check: "Does a scheduled job compare what your design says (tools, rules, checks, reviewers) with what is actually running, and fail when they differ?"
+    why: "Nine months in, tools have been added, a reviewer has left and an eval has stopped running, and no document says so."
+    applies: All Workflows in production.
+    requirement: >-
+      A scheduled job MUST compare the manifest with the running system
+      (registered Tools, deployed policies, required status checks, approver
+      groups, context sources) and with recent traces, and MUST fail when it
+      finds anything declared but absent, present but undeclared, or a
+      declared check that no longer gates what the manifest says it gates.
+    rationale: >-
+      Removals are silent and additions are rarely re-analysed. The drift
+      between design and reality is computable, and computing it continuously
+      turns a periodic audit finding into an ordinary failing job.
+    evidence:
+      static: A CI or scheduled job diffs the manifest against registries, configuration and branch protection, and fails on a non-empty diff.
+      runtime: Every Tool name in `execute_tool` spans and every policy `rule_id` in `eas.policy` spans appears in the manifest.
+    remediation:
+      scope: local
+      guidance: >-
+        Generate the running inventory from the tool registry, policy bundle
+        and repository settings, diff it against the manifest on a schedule,
+        and fail on any difference until the manifest or the system is
+        corrected.
+    components: [release-control]
+    see_also: [EAS-13.01, EAS-13.08]
+    section: reconcile-the-design-with-the-running-system
+
+  - id: EAS-13.08
+    title: Recorded purpose, periodically reviewed
+    level: L2
+    check: "Does every tool, rule and data source have a recorded reason for existing and an owner, and do you remove the ones whose reason has gone?"
+    why: "The migration helper whose migration finished still holds write access. Nothing automated can tell it's no longer needed."
+    applies: All Workflows in production.
+    requirement: >-
+      Every Tool, policy, context source and declared check MUST have a
+      recorded purpose and owner. The list MUST be reviewed on a declared
+      interval and after any significant change to the Workflow. Anything
+      whose purpose has lapsed, or whose purpose nobody can state, MUST be
+      removed or re-justified.
+    rationale: >-
+      A component that is present, running and declared but no longer needed
+      passes every automated check while still carrying authority. Only a
+      person who knows the system's current state can tell, so the review has
+      to be scheduled.
+    evidence:
+      declared: "Every entry in `tools[]`, `policies[]`, `context.sources[]` and `enforcers[]` has `purpose` and `owner`."
+      attested: When was the purpose review last held, and what did it remove?
+    remediation:
+      scope: local
+      guidance: >-
+        Add `purpose` and `owner` to every manifest entry, schedule a review
+        each quarter and after major changes, and remove anything nobody can
+        justify.
+    components: [tool-gateway, release-control]
+    see_also: [EAS-07.04, EAS-13.07]
+    section: reconcile-the-design-with-the-running-system

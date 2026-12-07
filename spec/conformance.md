@@ -21,7 +21,7 @@ Every control is assigned the lowest level at which it is required. A Workflow c
 
 ## Risk tiers
 
-The level a Workflow *must* reach is set by its risk tier. The tier is declared in the [manifest](manifest.html) and checked against a minimum derived from the Tool inventory; an assessor reports a declared tier below the derived minimum as a finding.
+The level a Workflow *must* reach is set by its risk tier. The tier is declared in the [manifest](manifest.html) and checked against a minimum derived from the Tool inventory, with each Tool classified by its furthest transitive reach ([EAS-03.12](controls/actions.html#eas-03-12)); an assessor reports a declared tier below the derived minimum as a finding.
 
 | Tier | Derived when | Required level |
 |---|---|---|

@@ -25,6 +25,19 @@ workflows:
     target_level: L3
     success_definition: Ticket resolved without escalation and not reopened within 14 days.
     baseline: Templated macro responses with manual refund handling by support staff.
+    losses:
+      - id: wrong-refund
+        description: A refund is paid to the wrong customer or for an order the customer does not own.
+        reversibility: irreversible
+        prevented_by: [EAS-02.04, EAS-06.02, refund-auto-threshold]
+      - id: injected-refund
+        description: Text in a ticket talks the agent into refunding without a valid reason.
+        reversibility: irreversible
+        prevented_by: [tainted-run-escalation, refund-auto-threshold]
+      - id: data-to-stranger
+        description: Order or account details are sent to someone other than the verified requester.
+        reversibility: irreversible
+        prevented_by: [reply-recipient]
     principal: { type: user, scopes: [orders:read, refunds:propose], credential_ttl_s: 900, execution_credential: per_intent }
     budgets:
       steps: 12
@@ -64,6 +77,10 @@ workflows:
         approval: none
         source: { type: first_party }
       - name: propose_refund               # writes an ActionIntent; never calls the payment API
+        purpose: Let the agent request refunds within policy without touching the payment API.
+        owner: support-platform
+        reaches: [action ledger, refund executor, payment provider, revenue ledger]
+        unverified_action_limit: 1         # the executor confirms each refund before the next
         effect_class: irreversible
         egress: true
         moves_money: true
@@ -117,3 +134,27 @@ workflows:
       mde: 0.03
       gates: [ci, shadow, canary]
       kill_switch: flags/support-refunds.enabled
+    enforcers:
+      - id: policy-gate
+        kind: automated
+        mechanism: deterministic
+        gates: every ToolRequest
+        signal: eas.policy spans
+        max_interval_s: 3600
+        known_bad_ref: policies/known_bad/refund_other_customer.json
+        owner: support-platform
+      - id: eval-ci-gate
+        kind: automated
+        mechanism: test_suite
+        gates: merge to main
+        signal: CI status check eval/support-refunds
+        max_interval_s: 604800
+        known_bad_ref: evals/support-refunds/known_bad/
+        owner: support-platform
+      - id: refund-approvers
+        kind: human
+        mechanism: human
+        gates: refunds above the automatic threshold
+        signal: approval records with checked fields
+        max_interval_s: 86400
+        owner: support-operations

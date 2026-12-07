@@ -199,6 +199,7 @@ def eas_gate(data):
 | [EAS-10.02](../spec/controls/evidence-gated-change.html) | Check a flag service before `Runner.run` and inside `is_enabled` callables. For streamed Runs, call `cancel()`. |
 | [EAS-12.01](../spec/controls/observability.html) | Set `workflow_name` and `trace_metadata`. Keep turn spans. Use a custom `TracingProcessor` or exporter that adds `eas.*` and ships to your OTel backend. Emit `custom_span` for policy and intent events. |
 | [EAS-12.02](../spec/controls/observability.html) | `RunConfig(trace_include_sensitive_data=False)` (or the env var) **and** `set_trace_processors([BatchTraceProcessor(RedactingExporter(...))])`. Do not use `add_trace_processor` for redaction. |
+| [EAS-03.11](../spec/controls/actions.html#eas-03-11), [EAS-03.12](../spec/controls/actions.html#eas-03-12), [EAS-13.01](../spec/controls/feedback.html#eas-13-01), [EAS-13.02](../spec/controls/feedback.html#eas-13-02) | Framework-independent. Losses and each Tool's `reaches` go in the manifest; check heartbeats come from CI and scheduled jobs; outcomes are read back from the target system by the executor or the Tool, outside the agent loop. |
 
 ```python
 from agents import RunConfig, set_trace_processors

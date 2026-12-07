@@ -5,7 +5,7 @@ section: Essays
 {% assign articles = site.pages | where: "layout", "post" | sort: "order" %}
 {% for a in articles %}{% if a.url == page.url %}{% assign idx = forloop.index0 %}{% endif %}{% endfor %}
 {% assign dom = site.pages | where: "layout", "controls" | where: "order", page.order | first %}
-<p class="kicker">{% if page.order == 0 %}Introduction{% else %}Principle {{ page.order }} of 12{% endif %}</p>
+<p class="kicker">{% if page.order == 0 %}Introduction{% else %}Principle {{ page.order }} of {{ articles.size | minus: 1 }}{% endif %}</p>
 <article>
   {{ content }}
 </article>

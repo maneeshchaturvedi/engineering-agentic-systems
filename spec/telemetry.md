@@ -24,6 +24,7 @@ eas.run                         (root; one per Run)
 ├── eas.wait                    (durable wait; no worker held)
 └── eas.step ...
 eas.execute                     (Executor performing an ActionIntent; linked to eas.intent)
+eas.enforcer                    (One run of a declared check; its own trace, linked to what it checked)
 ```
 
 ## Attributes
@@ -91,6 +92,21 @@ eas.execute                     (Executor performing an ActionIntent; linked to 
 | `eas.policy.rule_id` | string | The rule that produced the decision. |
 | `eas.policy.point` | enum | `gateway`, `output`, `data_layer`, `network`, `memory`. |
 
+### Enforcer run (`eas.enforcer`)
+
+Emitted each time a check declared in the manifest's `enforcers[]` runs: an evaluation suite, a CI gate, a scheduled scan, a known-bad test, or a human approval. Absence detection ([EAS-13.01](controls/feedback.html#eas-13-01)) is a query for enforcers with no span inside their `max_interval_s`.
+
+| Attribute | Type | Notes |
+|---|---|---|
+| `eas.enforcer.id` | string | Matches `enforcers[].id` in the manifest. |
+| `eas.enforcer.kind` | `automated` \| `human` | |
+| `eas.enforcer.mechanism` | enum | As declared in the manifest. |
+| `eas.enforcer.subject` | string | What was checked: a Workflow version, change, Run or ActionIntent identifier. |
+| `eas.enforcer.verdict` | `pass` \| `fail` \| `approve` \| `reject` \| `error` | |
+| `eas.enforcer.known_bad` | boolean | The run exercised a known-bad case ([EAS-13.06](controls/feedback.html#eas-13-06)); the expected verdict is `fail` or `reject`. |
+| `eas.enforcer.checked` | string | For human approvals: the structured statement of what was checked ([EAS-13.05](controls/feedback.html#eas-13-05)). |
+| `eas.enforcer.duration_ms` | number | For human approvals, time from opening the proposal to the decision. |
+
 ### ActionIntent (`eas.intent`, `eas.execute`)
 
 | Attribute | Type | Notes |
@@ -103,6 +119,7 @@ eas.execute                     (Executor performing an ActionIntent; linked to 
 | `eas.intent.state` | enum | Lifecycle state at the time of the span. |
 | `eas.intent.approval` | `none` \| `policy` \| `human` | |
 | `eas.intent.external_ref_present` | boolean | Executor recorded the target system's identifier. |
+| `eas.intent.confirmed` | boolean | On `eas.execute`: the outcome was read back from the target system before the intent was marked complete ([EAS-13.02](controls/feedback.html#eas-13-02)). |
 | `eas.credential.minted_for` | `run` \| `intent` | On `eas.execute`: whether the effect used the Run's credential or one minted for this intent ([EAS-06.13](controls/identity.html#eas-06-13)). |
 | `eas.credential.age_s` | number | On `eas.execute`: age of the credential at the moment of execution. |
 | `eas.credential.id_hash` | string | Hash of the credential identifier, so reuse of a Run's credential is detectable without exposing it. |

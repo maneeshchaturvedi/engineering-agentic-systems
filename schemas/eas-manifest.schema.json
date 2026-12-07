@@ -335,6 +335,12 @@
               },
               "tests_ref": {
                 "type": "string"
+              },
+              "purpose": {
+                "type": "string"
+              },
+              "owner": {
+                "type": "string"
               }
             }
           }
@@ -374,6 +380,12 @@
                   "freshness_sla_s": {
                     "type": "integer",
                     "minimum": 0
+                  },
+                  "purpose": {
+                    "type": "string"
+                  },
+                  "owner": {
+                    "type": "string"
                   }
                 }
               }
@@ -573,6 +585,103 @@
               }
             }
           }
+        },
+        "losses": {
+          "type": "array",
+          "description": "Outcomes the Workflow must never cause, and what prevents each (EAS-03.11).",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "description",
+              "reversibility",
+              "prevented_by"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "reversibility": {
+                "enum": [
+                  "reversible",
+                  "costly",
+                  "irreversible"
+                ],
+                "description": "How hard the outcome is to undo: in seconds without coordination, only with a team or degraded service, or not at all."
+              },
+              "prevented_by": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string"
+                },
+                "description": "Policy ids, control ids or Tool limits that prevent this loss."
+              }
+            }
+          }
+        },
+        "enforcers": {
+          "type": "array",
+          "description": "Every check the Workflow's conformance relies on, so that its absence can be detected (EAS-13).",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "kind",
+              "signal",
+              "max_interval_s"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "kind": {
+                "enum": [
+                  "automated",
+                  "human"
+                ]
+              },
+              "mechanism": {
+                "enum": [
+                  "deterministic",
+                  "test_suite",
+                  "static_analysis",
+                  "system_of_record",
+                  "model",
+                  "human"
+                ],
+                "description": "How the check decides; used to judge independence from the model under check (EAS-13.03)."
+              },
+              "gates": {
+                "type": "string",
+                "description": "What the check gates or verifies, e.g. merge to main, refunds above threshold."
+              },
+              "signal": {
+                "type": "string",
+                "description": "Where each run of the check is recorded, e.g. an eas.enforcer span, CI status, approval record."
+              },
+              "max_interval_s": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Longest expected gap between records before the check is treated as absent (EAS-13.01)."
+              },
+              "known_bad_ref": {
+                "type": "string",
+                "description": "Case the check must reject when exercised (EAS-13.06)."
+              },
+              "purpose": {
+                "type": "string"
+              },
+              "owner": {
+                "type": "string"
+              }
+            }
+          }
         }
       },
       "allOf": [
@@ -683,6 +792,25 @@
               "pattern": "^[a-f0-9]{64}$"
             }
           }
+        },
+        "reaches": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Downstream systems this Tool's effects reach: pipelines that execute what it writes, jobs that consume what it changes, and the credentials they hold (EAS-03.12)."
+        },
+        "unverified_action_limit": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Maximum actions of this Tool before a verifying check has observed them (EAS-13.04)."
+        },
+        "purpose": {
+          "type": "string",
+          "description": "Why the Tool exists (EAS-13.08)."
+        },
+        "owner": {
+          "type": "string"
         }
       }
     }

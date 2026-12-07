@@ -2,7 +2,7 @@
 layout: doc
 title: Checklist
 section: Checklist
-description: Yes/no questions to run against an AI agent in production, starting with 27 that every agent should pass.
+description: Yes/no questions to run against an AI agent in production, starting with the baseline every agent should pass.
 ---
 {% assign domains = site.pages | where: "layout", "controls" | sort: "order" %}
 {% assign all = "" | split: "" %}{% for p in domains %}{% assign d = site.data.controls[p.domain] %}{% assign all = all | concat: d.controls %}{% endfor %}

@@ -21,7 +21,7 @@ Load the stack's [profile]({{ '/profiles/' | relative_url }}). The profile says 
 
 ### 2. Inventory
 
-Build the **Tool inventory**: every capability reachable by the model in a Run, including sub-agents, handoff targets, hosted or provider-side tools, and third-party (e.g. MCP) servers. Classify each Tool's `effect_class`, `egress`, `output_trust` and `data_access` *from its implementation*, not only from its description.
+Build the **Tool inventory**: every capability reachable by the model in a Run, including sub-agents, handoff targets, hosted or provider-side tools, and third-party (e.g. MCP) servers. Classify each Tool's `effect_class`, `egress`, `output_trust` and `data_access` *from its implementation*, not only from its description, and follow what each Tool triggers downstream (pipelines that run what it writes, jobs that consume what it changes) to classify it by its furthest reach ([EAS-03.12]({{ '/spec/controls/actions.html#eas-03-12' | relative_url }})).
 
 Compare with the declared inventory. Every difference is a finding: an undeclared Tool, a Tool declared `none` that performs a write, a Tool declared `trusted` that returns content authored outside.
 

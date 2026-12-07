@@ -8,7 +8,7 @@ Read it online: https://maneeshchaturvedi.github.io/engineering-agentic-systems/
 
 | Path | Contents |
 |---|---|
-| `essays/` | The introduction and twelve principles (the rationale). |
+| `essays/` | The introduction and thirteen principles (the rationale). |
 | `checklist/` | Every control as a plain yes/no question, gated by level, generated from each control's `check`, `why` and the domain's `plain_title`. |
 | `spec/` | The specification: conformance model, reference model, manifest, telemetry conventions, hook contract, and one page per control domain. |
 | `_data/controls/eas-NN.yml` | **Source of truth for the controls.** Control pages, the questionnaire, the blueprint's control mappings and `spec/controls/catalog.json` are all generated from these files. |

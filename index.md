@@ -7,18 +7,19 @@ title: Engineering Agentic Systems
 
 LLM-based agents put a nondeterministic, persuadable component at the centre of our systems: the part that decides what happens next. This site argues for one design stance and turns it into something you can build and assess against: **the model proposes; a deterministic system disposes.**
 
-<p class="status"><strong>Start with the <a href="{{ '/checklist/' | relative_url }}">checklist</a>.</strong> 27 plain yes/no questions every AI agent in production should pass, with no reading required first. Each one says why it matters and links to the fix; deeper levels open as you go.</p>
+{% assign l1 = 0 %}{% for f in site.data.controls %}{% assign n = f[1].controls | where: "level", "L1" | size %}{% assign l1 = l1 | plus: n %}{% endfor %}
+<p class="status"><strong>Start with the <a href="{{ '/checklist/' | relative_url }}">checklist</a>.</strong> {{ l1 }} plain yes/no questions every AI agent in production should pass, with no reading required first. Each one says why it matters and links to the fix; deeper levels open as you go.</p>
 
 <div class="cards">
   <a class="card" href="{{ '/checklist/' | relative_url }}">
     <span class="card-kicker">Run it</span>
     <strong>Checklist</strong>
-    <span>27 yes/no questions for any production agent, with more levels as you need them. Copy the result into an issue.</span>
+    <span>{{ l1 }} yes/no questions for any production agent, with more levels as you need them. Copy the result into an issue.</span>
   </a>
   <a class="card" href="{{ '/essays/' | relative_url }}">
     <span class="card-kicker">Why</span>
     <strong>Essays</strong>
-    <span>An introduction and twelve principles for building agents with the discipline of distributed systems engineering.</span>
+    <span>An introduction and thirteen principles for building agents with the discipline of distributed systems engineering.</span>
   </a>
   <a class="card" href="{{ '/spec/' | relative_url }}">
     <span class="card-kicker">What</span>

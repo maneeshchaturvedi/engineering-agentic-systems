@@ -332,3 +332,72 @@ controls:
     components: [executor, action-ledger]
     see_also: [EAS-10.09]
     section: the-things-this-makes-possible
+
+  - id: EAS-03.11
+    title: Declared unacceptable outcomes
+    level: L1
+    check: "Have you written down the specific outcomes this agent must never cause, and which check, rule or limit stops each one?"
+    why: "You can only guard against outcomes someone has named. An outcome with nothing stopping it is a gap nobody has seen yet."
+    applies: All Workflows with any Tool whose `effect_class` is not `none`, or with `data_access` of `private` or `regulated`.
+    requirement: >-
+      Each Workflow MUST declare the outcomes it must never cause (its losses),
+      stated as concrete consequences agreed with the people who would bear
+      them, each with an assessment of how hard it is to undo. Every declared
+      loss MUST name the controls, policies or limits that prevent it. A loss
+      whose only named prevention is an instruction to the model MUST be
+      treated as unprevented.
+    rationale: >-
+      Effect classes, policies and gates are means; losses are what they are
+      for. Without a written list, nobody can check that every serious outcome
+      has something standing between it and the agent, and controls accumulate
+      where they were easy to add rather than where they matter.
+    evidence:
+      declared: "`losses[]` is present, each with `reversibility` and a non-empty `prevented_by`."
+      static: Every policy or control named in `prevented_by` exists in the manifest or catalog and is enforced somewhere other than the prompt.
+      attested: Who agreed the list of losses, and when was it last reviewed?
+    remediation:
+      scope: local
+      guidance: >-
+        Hold one session with the owning team and its stakeholders, write the
+        losses into the manifest, and map each to the policies and controls
+        that prevent it. Treat every loss left without a non-prompt prevention
+        as a finding.
+    see_also: [EAS-03.01, EAS-04.01]
+    section: know-what-must-not-happen-and-how-far-each-action-reaches
+
+  - id: EAS-03.12
+    title: Transitive reach of every Tool
+    level: L1
+    check: "Have you traced what each tool can reach indirectly (code CI will run, jobs that consume its records, credentials those systems hold), and labelled the tool by the worst of it?"
+    why: "\"Push a commit\" looks harmless until CI runs that code with deploy credentials. Permissions describe the call; reach describes the consequences."
+    applies: All Tools whose output is written to, executed by or consumed by another system.
+    requirement: >-
+      The Tool inventory MUST record, for each Tool, the downstream systems
+      its effects reach: pipelines that execute what it writes, jobs and
+      reports that consume the records it changes, and the credentials and
+      network access those systems hold. The Tool's `effect_class`,
+      `data_access`, `egress` and `moves_money` MUST reflect the furthest effect
+      reachable through that chain, not only the direct call.
+    rationale: >-
+      Authority propagates through systems that trust their input. A Tool
+      classified by its direct call understates what the agent can cause, and
+      the risk tier, the lethal-combination check and least privilege are all
+      computed from that understated classification.
+    evidence:
+      declared: "`tools[].reaches` lists the downstream chain for every Tool with effects, and the Tool's classes match the worst element of the chain."
+      static: >-
+        Pipeline and job configuration consistent with `reaches`: for example,
+        a Tool that pushes code to a repository whose CI exposes deployment
+        secrets is not classified `reversible` with `egress: false`.
+      attested: When was the transitive reach of each Tool last traced, and by whom?
+    remediation:
+      scope: local
+      guidance: >-
+        Starting from each Tool, follow what its output triggers until the
+        chain ends, record it in `reaches`, and reclassify the Tool. Where the
+        reach is wider than the task needs, cut the chain (separate CI secrets
+        from agent-authored code, require review before execution) rather than
+        accept the wider class.
+    components: [tool-gateway]
+    see_also: [EAS-03.01, EAS-07.02, EAS-07.04]
+    section: know-what-must-not-happen-and-how-far-each-action-reaches
