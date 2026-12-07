@@ -13,6 +13,7 @@ controls:
   - id: EAS-06.01
     title: No identity from model arguments
     level: L1
+    check: "Do tools take tenant, user and permissions from the authenticated session, never from model arguments?"
     applies: All Tools.
     requirement: >-
       Tools MUST NOT accept the tenant, user, principal or their permissions as
@@ -45,6 +46,7 @@ controls:
   - id: EAS-06.02
     title: Ownership verification on model-supplied identifiers
     level: L1
+    check: "When the model names a resource by ID, does the tool verify it belongs to this tenant and Principal before using it?"
     applies: Tools that accept a resource identifier (order, account, document, ticket) from the model.
     requirement: >-
       Before reading or acting on a resource named by a model-supplied
@@ -77,6 +79,7 @@ controls:
   - id: EAS-06.03
     title: Per-Run delegated credential
     level: L2
+    check: "Does each Run get its own short-lived, narrowly scoped credential for the Principal, instead of a shared service credential?"
     applies: All Workflows that access private or regulated data or perform effects.
     requirement: >-
       At the start of each Run the platform MUST mint a Credential whose
@@ -118,6 +121,7 @@ controls:
   - id: EAS-06.04
     title: Delegation only narrows scope; actor chain recorded
     level: L2
+    check: "When work is delegated to a sub-agent, is its credential narrower than its parent's, with the actor chain recorded?"
     applies: Workflows that delegate to sub-agents or handoff targets.
     requirement: >-
       When control passes to a sub-agent, its Credential MUST be derived from
@@ -152,6 +156,7 @@ controls:
   - id: EAS-06.05
     title: Named service principals for non-human-triggered Runs
     level: L2
+    check: "Do scheduled or event-triggered Runs act as a named, Workflow-specific service principal with reviewed grants?"
     applies: Workflows triggered by schedules or events rather than a user.
     requirement: >-
       Runs with no human Principal MUST act as a named service principal
@@ -178,6 +183,7 @@ controls:
   - id: EAS-06.06
     title: No long-lived static secrets in agent runtime
     level: L2
+    check: "Does the agent runtime get its identity from the platform, with no long-lived static keys in code, images, environment or files?"
     applies: All agent runtimes.
     requirement: >-
       The agent runtime MUST obtain its own identity from the platform
@@ -202,6 +208,7 @@ controls:
   - id: EAS-06.07
     title: Tenant-scoped shared stores
     level: L2
+    check: "Are caches keyed by tenant, and search, vector and memory stores separated by tenant?"
     applies: Multi-tenant Workflows.
     requirement: >-
       Every cache MUST include the tenant, and where relevant the user, in its
@@ -235,6 +242,7 @@ controls:
   - id: EAS-06.08
     title: Explicit partial visibility
     level: L2
+    check: "When permissions hide some results, does the tool say so, so the model can qualify its answer?"
     applies: Tools whose results are filtered by the Principal's permissions.
     requirement: >-
       When permissions exclude results, the Tool MUST say so in its output (for
@@ -260,6 +268,7 @@ controls:
   - id: EAS-06.09
     title: Fail closed on permission-system failure
     level: L2
+    check: "If the permission system is down or errors, are reads of customer data denied?"
     applies: All Workflows reading customer data.
     requirement: >-
       If a permission cannot be confirmed because the permission system is
@@ -287,6 +296,7 @@ controls:
   - id: EAS-06.10
     title: Audit at tool-call grain
     level: L2
+    check: "Is every tool call audited with the Run, actor chain, permissions used, resources touched and policy decision, queryable by tenant or Principal?"
     applies: All Workflows.
     requirement: >-
       Every Tool invocation MUST be recorded with the Run, the full actor
@@ -314,6 +324,7 @@ controls:
   - id: EAS-06.11
     title: Per-Run narrowed cloud credentials
     level: L3
+    check: "Does each Run get short-lived cloud credentials narrowed and tagged to its tenant and Run?"
     applies: Workflows whose Tools access cloud resources directly.
     requirement: >-
       Each Run MUST receive short-lived cloud credentials narrowed for that Run
@@ -339,6 +350,7 @@ controls:
   - id: EAS-06.12
     title: Data-layer enforcement
     level: L3
+    check: "Do the data stores themselves enforce the Principal's permissions, so a tool that forgets a filter still gets only permitted data?"
     applies: Workflows with `data_access` of `private` or `regulated`.
     requirement: >-
       Data stores reached by Tools MUST enforce the Principal's permissions
@@ -372,6 +384,7 @@ controls:
   - id: EAS-06.13
     title: Execution-time credentials for deferred effects
     level: L2
+    check: "Are deferred effects executed with a fresh, narrowly scoped credential obtained at execution time, after confirming the Principal still has the authority?"
     applies: >-
       Workflows in which an ActionIntent can be executed after a durable wait
       (human approval, a timer, an external event) or by an executor running

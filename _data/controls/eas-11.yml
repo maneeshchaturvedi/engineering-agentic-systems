@@ -13,6 +13,7 @@ controls:
   - id: EAS-11.01
     title: Written success definition per Workflow
     level: L2
+    check: "Is there a written, business-terms definition of a successful outcome, specific enough to classify a Run without judgement?"
     applies: All Workflows.
     requirement: >-
       Each Workflow MUST have a written definition of a successful outcome in
@@ -41,6 +42,7 @@ controls:
   - id: EAS-11.02
     title: Complete cost attribution per Run
     level: L2
+    check: "Is the full cost of each Run attributed, including human review time, failed Runs and work redone by hand?"
     applies: All Workflows.
     requirement: >-
       Cost MUST be attributed to each Run across all components: model tokens
@@ -80,6 +82,7 @@ controls:
   - id: EAS-11.03
     title: Cost per successful outcome reported
     level: L2
+    check: "Is cost per successful outcome reported per Workflow and version, and used for optimisation decisions instead of token cost alone?"
     applies: All Workflows.
     requirement: >-
       For each Workflow and version, the number of Runs, their total cost,
@@ -106,6 +109,7 @@ controls:
   - id: EAS-11.04
     title: Declared cheapest credible baseline
     level: L2
+    check: "Is value measured against the cheapest credible alternative (a rule, template or classifier), not against full human effort?"
     applies: All Workflows.
     requirement: >-
       Each Workflow MUST declare the baseline it is measured against: the
@@ -140,6 +144,7 @@ controls:
   - id: EAS-11.05
     title: Late outcome attribution
     level: L3
+    check: "Are outcomes that arrive after the Run captured and joined back to it within a declared window, with recent figures marked provisional?"
     applies: Workflows whose success is determined by OutcomeEvents that arrive after the Run ends.
     requirement: >-
       OutcomeEvents MUST be captured from the systems where they happen,
@@ -173,6 +178,7 @@ controls:
   - id: EAS-11.06
     title: Incremental lift
     level: L3
+    check: "Are value claims based on a holdout, staggered rollout or alternating periods, or else labelled correlational?"
     applies: Workflows whose value is claimed as outcomes produced (for example meetings booked, tickets resolved).
     requirement: >-
       Value claims MUST be based on incremental outcomes, estimated by a
@@ -203,6 +209,7 @@ controls:
   - id: EAS-11.07
     title: Evaluated model routing
     level: L2
+    check: "Was model routing evaluated before launch, with the escalation rate monitored for drift afterwards?"
     applies: Workflows that route between models (cascades, fallbacks to cheaper models).
     requirement: >-
       Before routing goes live, the EvalSuite MUST establish that the smaller

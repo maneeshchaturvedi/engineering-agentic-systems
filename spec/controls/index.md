@@ -33,6 +33,7 @@ The full catalog is published as JSON at [`catalog.json`](catalog.json), generat
 |---|---|
 | **Level** | The lowest [conformance level](../conformance.html#levels) at which the control is required. |
 | **Applies to** | The condition under which the control is in scope. Out-of-scope controls are assessed as `not_applicable`. |
+| **Check** | The requirement as a plain yes/no question. All checks together form the [checklist]({{ '/checklist/' | relative_url }}). |
 | **Requirement** | Normative text using [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) keywords. |
 | **Evidence** | What establishes conformance: *declared* in the [manifest](../manifest.html), *static* in code or configuration, *runtime* in [telemetry](../telemetry.html), or *attested* by the owning team. |
 | **Remediation** | Local or structural, with guidance. |

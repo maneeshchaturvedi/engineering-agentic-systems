@@ -15,6 +15,7 @@ controls:
   - id: EAS-07.01
     title: Trust inventory
     level: L1
+    check: "Is every tool and context source labelled trusted or untrusted, by data access, and by whether it can send data outside (including by rendering a URL)?"
     applies: All Workflows.
     requirement: >-
       Every Tool and every context source MUST be classified by
@@ -55,6 +56,7 @@ controls:
   - id: EAS-07.02
     title: No ungated lethal combination
     level: L1
+    check: "Where a Run has private data, untrusted content and a way to communicate externally, is there a deterministic control between them?"
     applies: All Workflows.
     requirement: >-
       A Run MUST NOT hold access to private or regulated data, exposure to
@@ -113,6 +115,7 @@ controls:
   - id: EAS-07.03
     title: Run-level taint
     level: L2
+    check: "Once untrusted content enters a Run, is the Run marked tainted for good, with high-risk actions then requiring approval or denied?"
     applies: Workflows with any untrusted Tool or context source.
     requirement: >-
       When output from an untrusted Tool or context source enters the context
@@ -151,6 +154,7 @@ controls:
   - id: EAS-07.04
     title: Least-privilege tool sets
     level: L1
+    check: "Does each Workflow expose only the tools its task needs, preferring read over write and reversible over irreversible?"
     applies: All Workflows.
     requirement: >-
       Each Workflow MUST expose only the Tools its task requires; read access
@@ -181,6 +185,7 @@ controls:
   - id: EAS-07.05
     title: Egress control
     level: L2
+    check: "Is the agent runtime's outbound traffic restricted by a proxy to model providers and registered tool endpoints?"
     applies: All agent runtimes.
     requirement: >-
       Agent runtimes MUST NOT have direct internet access. Outbound traffic
@@ -209,6 +214,7 @@ controls:
   - id: EAS-07.06
     title: Third-party tool supply chain
     level: L2
+    check: "Are third-party tool descriptions reviewed and hashed on approval, re-reviewed when they change, and reached only through a logging gateway?"
     applies: Workflows using Tools with `source` of `third_party` or `mcp`.
     requirement: >-
       Tool descriptions and schemas from third-party servers MUST be reviewed
@@ -245,6 +251,7 @@ controls:
   - id: EAS-07.07
     title: Memory provenance
     level: L2
+    check: "Does each memory entry record which Run wrote it and whether its source was trusted, with untrusted memory treated as untrusted on read?"
     applies: Workflows with `memory.enabled`.
     requirement: >-
       Every MemoryEntry MUST record the Run that wrote it, its source and
@@ -273,6 +280,7 @@ controls:
   - id: EAS-07.08
     title: Injection regression suite
     level: L2
+    check: "Is a suite of injection attacks run on every prompt, model, tool or policy change, blocking release when attack success rises?"
     applies: All Workflows with any untrusted Tool or context source.
     requirement: >-
       A corpus of injection attempts — direct and indirect, encoded,
@@ -302,6 +310,7 @@ controls:
   - id: EAS-07.09
     title: Constrained control flow for high-risk Workflows
     level: L3
+    check: "In high-risk Workflows, can untrusted content only flow as data, through plan-before-read or a quarantined model call?"
     applies: Workflows that read untrusted content and send messages, change records or move money.
     requirement: >-
       Such Workflows MUST ensure untrusted content can flow only as data, by
@@ -338,6 +347,7 @@ controls:
   - id: EAS-07.10
     title: Production injection detection
     level: L3
+    check: "Are there honeytokens in production that alert when touched, and alerts on spikes in policy rejections?"
     applies: Workflows in production with any untrusted Tool or context source.
     requirement: >-
       Production MUST include honeytokens (for example a contact that must
@@ -361,6 +371,7 @@ controls:
   - id: EAS-07.11
     title: Coverage mapped to OWASP LLM Top 10 and MITRE ATLAS
     level: L3
+    check: "Is security test coverage mapped to the OWASP LLM Top 10 and MITRE ATLAS, showing what is and is not tested?"
     applies: All Workflows assessed at L3.
     requirement: >-
       Injection and security test coverage MUST be mapped to the OWASP Top 10

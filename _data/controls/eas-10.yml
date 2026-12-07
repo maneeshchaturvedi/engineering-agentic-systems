@@ -13,6 +13,7 @@ controls:
   - id: EAS-10.01
     title: All behaviour-altering changes versioned
     level: L1
+    check: "Does every change to prompts, models, tool descriptions, retrieval, code, policy or eval data go through version control and produce a new version recorded on each Run?"
     applies: All Workflows.
     requirement: >-
       Every Change that can alter agent behaviour (prompt, model, tool
@@ -59,6 +60,7 @@ controls:
   - id: EAS-10.02
     title: Kill switch
     level: L1
+    check: "Can you switch off a Workflow, a version, or one tenant's use of it immediately, without a deploy?"
     applies: All Workflows in production.
     requirement: >-
       It MUST be possible to disable a Workflow, a specific Workflow version,
@@ -99,6 +101,7 @@ controls:
   - id: EAS-10.03
     title: Deliberate, versioned eval dataset
     level: L2
+    check: "Is there a versioned eval dataset built from production samples, past incidents, adversarial and synthetic cases, with results reported per stratum?"
     applies: All Workflows.
     requirement: >-
       Each Workflow MUST have an EvalSuite whose dataset is assembled
@@ -142,6 +145,7 @@ controls:
   - id: EAS-10.04
     title: Outcome and trajectory evaluation
     level: L2
+    check: "Do evals score both outcomes and trajectories (tools chosen, arguments, forbidden actions), and report success, cost, groundedness and policy violations?"
     applies: All Workflows at rung `fixed_workflow` and above.
     requirement: >-
       The EvalSuite MUST evaluate both outcomes (correctness, groundedness,
@@ -174,6 +178,7 @@ controls:
   - id: EAS-10.05
     title: Stated minimum detectable effect
     level: L2
+    check: "Does each eval suite state the smallest regression it can reliably detect, and do release decisions respect that limit?"
     applies: All Workflows with an EvalSuite.
     requirement: >-
       Each EvalSuite MUST state its minimum detectable effect on each primary
@@ -206,6 +211,7 @@ controls:
   - id: EAS-10.06
     title: Calibrated judges
     level: L2
+    check: "Are mechanically checkable criteria checked by code, and every model judge calibrated against human labels and recalibrated when it changes?"
     applies: All EvalSuites that use a model as a judge.
     requirement: >-
       Criteria that code can check (schema conformance, cited source exists
@@ -246,6 +252,7 @@ controls:
   - id: EAS-10.07
     title: CI evaluation gate
     level: L2
+    check: "Does every change run the eval suite in CI, with significant regressions on primary metrics blocking the release?"
     applies: All Workflows.
     requirement: >-
       Every Change to a prompt, model, tool description or Workflow MUST run
@@ -286,6 +293,7 @@ controls:
   - id: EAS-10.08
     title: Paired comparison designs
     level: L3
+    check: "Are versions compared case by case on the same cases with a paired test, sampling high-variance cases several times?"
     applies: Workflows at risk tier `T3` or where the suite's minimum detectable effect is larger than the regression of concern.
     requirement: >-
       Comparisons between Workflow versions MUST run both versions on the
@@ -316,6 +324,7 @@ controls:
   - id: EAS-10.09
     title: Shadow and canary with automatic rollback
     level: L3
+    check: "Do new versions run in shadow and then as a canary, with automatic rollback when thresholds are breached?"
     applies: All Workflows at risk tier `T3`.
     requirement: >-
       Before full release, a new Workflow version MUST run in shadow on real
@@ -353,6 +362,7 @@ controls:
   - id: EAS-10.10
     title: Proxy validity checks
     level: L3
+    check: "Are offline release metrics periodically checked against real business outcomes, and dropped when they stop predicting them?"
     applies: All Workflows whose release gates rely on offline proxies.
     requirement: >-
       The offline metrics used as release gates MUST be validated

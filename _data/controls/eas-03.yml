@@ -12,6 +12,7 @@ controls:
   - id: EAS-03.01
     title: Effect classification of every Tool
     level: L1
+    check: "Is every tool labelled none, reversible, reversible-delayed or irreversible, with anything that cannot be undone labelled irreversible?"
     applies: All Tools exposed to the model.
     requirement: >-
       Every Tool MUST be classified by `effect_class`: `none`, `reversible`,
@@ -41,6 +42,7 @@ controls:
   - id: EAS-03.02
     title: Action ledger
     level: L2
+    check: "Is every side effect written to a durable action ledger as an intent before it is executed?"
     applies: All Workflows with Tools whose `effect_class` is not `none`.
     requirement: >-
       Every side effect MUST be committed as an ActionIntent to a durable
@@ -76,6 +78,7 @@ controls:
   - id: EAS-03.03
     title: Semantic idempotency keys
     level: L2
+    check: "Does every intent carry an idempotency key built from its purpose (tenant, Run, action, target, position), never from model-written text?"
     applies: All ActionIntents.
     requirement: >-
       Every ActionIntent MUST carry an idempotency key derived from its
@@ -108,6 +111,7 @@ controls:
   - id: EAS-03.04
     title: Atomic intent commit with checkpoint
     level: L2
+    check: "Is the intent written in the same transaction as the checkpoint that records the decision behind it?"
     applies: All Workflows with an action ledger and durable state.
     requirement: >-
       The write of an ActionIntent to the ledger MUST occur in the same
@@ -137,6 +141,7 @@ controls:
   - id: EAS-03.05
     title: Separate executor recording external reference
     level: L2
+    check: "Does a separate executor perform committed intents and record the external system's reference for each?"
     applies: All Workflows with an action ledger.
     requirement: >-
       ActionIntents MUST be performed by an executor separate from the
@@ -167,6 +172,7 @@ controls:
   - id: EAS-03.06
     title: Exactly-once at the far end
     level: L2
+    check: "Can each intent produce at most one effect at the target, with any remaining uncertainty window documented?"
     applies: All Tools whose `effect_class` is not `none`.
     requirement: >-
       The executor MUST ensure each ActionIntent produces at most one effect
@@ -204,6 +210,7 @@ controls:
   - id: EAS-03.07
     title: Approval as a ledger state transition
     level: L2
+    check: "Is human approval a ledger state change from proposed to approved, rather than a process waiting in memory?"
     applies: All Tools whose `approval` is `human`.
     requirement: >-
       An action requiring human approval MUST be committed to the ledger in
@@ -235,6 +242,7 @@ controls:
   - id: EAS-03.08
     title: Irreversible last, behind a gate
     level: L2
+    check: "Do irreversible effects come last, behind a policy check (and approval where stakes are high), with compensations for reversible ones run through the ledger?"
     applies: Workflows that perform more than one effect, or any `irreversible` effect.
     requirement: >-
       In a multi-step Workflow, reversible effects MUST be ordered before
@@ -272,6 +280,7 @@ controls:
   - id: EAS-03.09
     title: Effect pacing in the executor
     level: L2
+    check: "Are rate limits on real-world effects (messages per hour, per account) enforced in the executor?"
     applies: Workflows whose effects are subject to external rate expectations (for example outbound messaging).
     requirement: >-
       Rate limits on real-world effects (for example messages per hour per
@@ -293,6 +302,7 @@ controls:
   - id: EAS-03.10
     title: Dry-run mode
     level: L3
+    check: "Can the Workflow run with the executor switched off, so intents are recorded for inspection but nothing happens?"
     applies: All Workflows with an action ledger.
     requirement: >-
       It MUST be possible to run a Workflow with the executor disabled, so

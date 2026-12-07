@@ -13,6 +13,7 @@ controls:
   - id: EAS-12.01
     title: Structured trace tree with common schema
     level: L1
+    check: "Does every Run emit a structured trace tree (Run, steps, model and tool calls) carrying tenant, version, tokens, cost and policy decisions?"
     applies: All Workflows.
     requirement: >-
       Every Run MUST emit a Trace structured as a tree (Run, Steps, and the
@@ -51,6 +52,7 @@ controls:
   - id: EAS-12.02
     title: No unredacted personal data exported
     level: L1
+    check: "Is personal data redacted in-process before telemetry leaves, or payload capture disabled?"
     applies: All Workflows that handle personal data.
     requirement: >-
       Personal data (names, email addresses, phone numbers, account
@@ -86,6 +88,7 @@ controls:
   - id: EAS-12.03
     title: Metrics by version
     level: L2
+    check: "Are reliability, quality and cost metrics broken down by Workflow, tenant and version, with alerts on cost anomalies?"
     applies: All Workflows.
     requirement: >-
       Metrics MUST be derived from Traces and broken down by Workflow, tenant
@@ -118,6 +121,7 @@ controls:
   - id: EAS-12.04
     title: Tiered payload capture
     level: L2
+    check: "Is metadata kept for every Run, with full payloads kept only for errors, rejections, escalations, canaries, flagged Runs and a sample?"
     applies: All Workflows.
     requirement: >-
       Metadata (timings, token counts, models, Tools called, outcomes, costs)
@@ -153,6 +157,7 @@ controls:
   - id: EAS-12.05
     title: Tokenised redaction with a vault
     level: L2
+    check: "Is personal data in traces replaced by vault tokens, with every re-identification recorded?"
     applies: All Workflows that capture payloads containing personal data.
     requirement: >-
       Redaction MUST replace personal data with tokens referring to entries
@@ -182,6 +187,7 @@ controls:
   - id: EAS-12.06
     title: Trace access governed like customer data
     level: L2
+    check: "Is access to traces limited to the owning team, with cross-tenant and customer-investigation access restricted, logged and time-limited?"
     applies: All Workflows.
     requirement: >-
       Access to Traces MUST be restricted to the team that owns the Workflow.
@@ -206,6 +212,7 @@ controls:
   - id: EAS-12.07
     title: Data inventory covers all copies
     level: L2
+    check: "Is there an inventory of every store holding Run-derived data (traces, checkpoints, memory, indexes, eval sets, caches, provider retention, ad-hoc copies)?"
     applies: All Workflows that handle personal data.
     requirement: >-
       An inventory MUST list every store that holds data derived from Runs:
@@ -236,6 +243,7 @@ controls:
   - id: EAS-12.08
     title: Records tagged with tenant and data subjects; retention per tier
     level: L2
+    check: "Is every record tagged with its tenant and data subjects at write time, with a retention period per storage tier?"
     applies: All Workflows that handle personal data.
     requirement: >-
       Every record in a store holding Run-derived data MUST be labelled with
@@ -270,6 +278,7 @@ controls:
   - id: EAS-12.09
     title: Tracked, verified deletion
     level: L3
+    check: "Does a deletion request fan out to every store, verify the data is gone and record the evidence?"
     applies: All Workflows that handle personal data under deletion obligations.
     requirement: >-
       A deletion request MUST create a tracked job that fans out to every
@@ -300,6 +309,7 @@ controls:
   - id: EAS-12.10
     title: Per-tenant encryption keys
     level: L3
+    check: "Are sensitive fields encrypted with per-tenant keys, so a tenant can be removed by destroying its key?"
     applies: Multi-tenant platforms holding sensitive Run-derived data.
     requirement: >-
       Sensitive fields in stores holding Run-derived data MUST be encrypted
@@ -324,6 +334,7 @@ controls:
   - id: EAS-12.11
     title: Privacy-safe eval datasets
     level: L2
+    check: "Are eval datasets from production redacted or synthetic, or else tagged by data subject so cases can be removed?"
     applies: All EvalSuites built from production data.
     requirement: >-
       Eval datasets built from production Traces SHOULD be made from redacted

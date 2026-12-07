@@ -12,6 +12,7 @@ controls:
   - id: EAS-05.01
     title: Step limit
     level: L1
+    check: "Does every Run have a step limit the model cannot change, ending in a distinct status rather than a retryable error?"
     applies: All Workflows at rung `agent` or `multi_agent`.
     requirement: >-
       Every Run MUST have a maximum number of Steps, enforced by the
@@ -43,6 +44,7 @@ controls:
   - id: EAS-05.02
     title: Token limit
     level: L1
+    check: "Does every Run have a total token budget, checked before each model call?"
     applies: All Workflows.
     requirement: >-
       Every Run MUST have a cap on total input plus output tokens, checked
@@ -69,6 +71,7 @@ controls:
   - id: EAS-05.03
     title: Wall-time limit and call timeouts
     level: L1
+    check: "Does every Run have a wall-time limit, and every model and tool call a timeout?"
     applies: All Workflows.
     requirement: >-
       Every Run MUST have a maximum elapsed active time, and every ModelCall and
@@ -95,6 +98,7 @@ controls:
   - id: EAS-05.04
     title: Cost limit
     level: L2
+    check: "Does every Run have a spend cap in currency covering all models, tools and infrastructure?"
     applies: All Workflows.
     requirement: >-
       Every Run MUST have a cap expressed in currency that combines token
@@ -118,6 +122,7 @@ controls:
   - id: EAS-05.05
     title: Per-tool call limit
     level: L1
+    check: "Is the number of calls to each tool capped per Run?"
     applies: All Workflows that expose tools to the model.
     requirement: >-
       Every Run MUST cap the number of invocations of each Tool, enforced at
@@ -139,6 +144,7 @@ controls:
   - id: EAS-05.06
     title: Tool output size limit
     level: L1
+    check: "Is every tool's output size capped in tokens before it reaches the model?"
     applies: All Tools whose output is returned to the model.
     requirement: >-
       Every Tool MUST declare a maximum output size measured in tokens, and the
@@ -162,6 +168,7 @@ controls:
   - id: EAS-05.07
     title: Concurrency limits
     level: L2
+    check: "Are parallel operations capped per Run, per tenant and per Workflow?"
     applies: Workflows that fan out (parallel tool calls, parallel sub-agents) or run multi-tenant.
     requirement: >-
       The number of parallel operations in flight MUST be capped per Run, per
@@ -183,6 +190,7 @@ controls:
   - id: EAS-05.08
     title: Retry in exactly one layer
     level: L1
+    check: "For each dependency, do retries happen in exactly one layer, with exponential backoff, jitter and respect for retry-after?"
     applies: All Workflows.
     requirement: >-
       For each dependency (model provider, tool backend), retries MUST happen
@@ -213,6 +221,7 @@ controls:
   - id: EAS-05.09
     title: Retry budgets and circuit breakers
     level: L2
+    check: "Does each client have a retry budget, and each dependency a circuit breaker?"
     applies: All Workflows.
     requirement: >-
       Each client MUST have a retry budget limiting retries to a fixed fraction
@@ -234,6 +243,7 @@ controls:
   - id: EAS-05.10
     title: Loop detection
     level: L2
+    check: "Are repeated identical tool calls and repeating step cycles detected, ending the Run early as stuck and escalating?"
     applies: All Workflows at rung `agent` or `multi_agent`.
     requirement: >-
       The orchestration layer MUST detect repeated identical tool calls (same
@@ -256,6 +266,7 @@ controls:
   - id: EAS-05.11
     title: Token-based hierarchical quotas
     level: L3
+    check: "Do all model calls go through a gateway enforcing hierarchical token quotas with floors, borrowing and priorities?"
     applies: Platforms where several Workflows or tenants share model capacity.
     requirement: >-
       All ModelCalls MUST pass through a gateway that enforces quotas measured
@@ -278,6 +289,7 @@ controls:
   - id: EAS-05.12
     title: Queue-based admission
     level: L3
+    check: "Are Runs admitted through a durable queue, so that work waits rather than fails when capacity runs out?"
     applies: Platforms running Workflows at volume.
     requirement: >-
       Runs MUST be admitted through a durable queue from which workers pull
@@ -299,6 +311,7 @@ controls:
   - id: EAS-05.13
     title: Spend as an alarm
     level: L2
+    check: "Is spend tracked against a baseline per Workflow and tenant, paging someone and pausing new Runs when it spikes?"
     applies: All Workflows in production.
     requirement: >-
       Spend per Workflow and per tenant MUST be tracked against a baseline, and
@@ -321,6 +334,7 @@ controls:
   - id: EAS-05.14
     title: Planned degradation
     level: L3
+    check: "Is there a degradation order decided in advance, with capacity reserved so no Run is shed partway through its side effects?"
     applies: Platforms running Workflows at volume.
     requirement: >-
       The platform MUST define a degradation order in advance (for example:

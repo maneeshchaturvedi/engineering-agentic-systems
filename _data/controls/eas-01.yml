@@ -13,6 +13,7 @@ controls:
   - id: EAS-01.01
     title: Declared pattern rung
     level: L1
+    check: "Is the Workflow's rung (code, single call, fixed workflow, agent, multi-agent) declared, and does the code actually behave at that rung?"
     applies: All Workflows.
     requirement: >-
       Every Workflow MUST declare its rung on the autonomy ladder (`code`,
@@ -51,6 +52,7 @@ controls:
   - id: EAS-01.02
     title: Written justification for agent and multi-agent rungs
     level: L1
+    check: "For an agent or multi-agent design, is there a written reason naming what the simpler design could not do?"
     applies: All Workflows at rung `agent` or `multi_agent`.
     requirement: >-
       Every Workflow at rung `agent` or `multi_agent` MUST have a written
@@ -83,6 +85,7 @@ controls:
   - id: EAS-01.03
     title: Deterministic policy responses
     level: L1
+    check: "Are eligibility rules, calculations, compliance checks and legally required actions decided by code, with the model only classifying input?"
     applies: All Workflows that use a model.
     requirement: >-
       Logic that is known and must be exactly right (eligibility rules,
@@ -122,6 +125,7 @@ controls:
   - id: EAS-01.04
     title: Justified agent boundaries in multi-agent designs
     level: L2
+    check: "Does every split between agents buy context isolation, permission separation, real parallelism or separate ownership, rather than mirroring job titles?"
     applies: All Workflows at rung `multi_agent`.
     requirement: >-
       Every boundary between agents in a `multi_agent` Workflow MUST be
@@ -160,6 +164,7 @@ controls:
   - id: EAS-01.05
     title: Comparative evidence for climbing a rung
     level: L3
+    check: "Was a simpler version built and evaluated on the same cases, and did the more autonomous one win on something that matters?"
     applies: All Workflows at rung `agent` or `multi_agent`.
     requirement: >-
       Before a Workflow is placed at rung `agent` or `multi_agent`, a

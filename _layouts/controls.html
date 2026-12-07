@@ -29,6 +29,7 @@ body_class: doc
     <h2><span class="cid">{{ c.id }}</span> {{ c.title }} <span class="lvl {{ c.level | downcase }}">{{ c.level }}</span></h2>
     <p class="applies"><strong>Applies to:</strong> {{ c.applies | markdownify | remove: '<p>' | remove: '</p>' | strip }}</p>
     <div class="requirement">{{ c.requirement | markdownify }}</div>
+    <p class="check"><strong>Check:</strong> {{ c.check }} <a href="{{ '/checklist/' | relative_url }}#cl-{{ c.id | downcase | replace: '.', '-' }}">Checklist&nbsp;→</a></p>
     <p class="rationale"><strong>Why:</strong> {{ c.rationale | markdownify | remove: '<p>' | remove: '</p>' | strip }}
       <a href="{{ '/essays/' | append: d.essay | append: '.html' | relative_url }}#{{ c.section }}">Essay&nbsp;→</a></p>
     <dl class="evidence">

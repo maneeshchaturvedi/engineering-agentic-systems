@@ -14,6 +14,7 @@ controls:
   - id: EAS-04.01
     title: Prompt rules have code backstops
     level: L1
+    check: "Is every prompt rule about privacy, money, legal obligations or safety also enforced by code outside the model?"
     applies: All Workflows.
     requirement: >-
       Every rule concerning privacy, money, legal obligations or safety that is
@@ -71,6 +72,7 @@ controls:
   - id: EAS-04.02
     title: Policy gate on every ToolRequest
     level: L1
+    check: "Does a deterministic policy gate check every tool call (allowed tool, scopes, argument bounds, taint, rate and spend limits) and fail closed?"
     applies: All Workflows that expose Tools to the model.
     requirement: >-
       Every ToolRequest, from every agent and sub-agent in the Run, MUST be
@@ -117,6 +119,7 @@ controls:
   - id: EAS-04.03
     title: Deterministic output checks
     level: L2
+    check: "Before model-drafted content leaves the system, does code check schema, required disclosures, personal data and that citations map to sources?"
     applies: Workflows that send, publish or hand over model-drafted content to people or external systems.
     requirement: >-
       Before model-drafted content leaves the system, deterministic checks MUST
@@ -160,6 +163,7 @@ controls:
   - id: EAS-04.04
     title: Policy as code
     level: L2
+    check: "Are policies in version control, reviewed, deployed through the normal pipeline, and unit-tested with allow, block and adversarial cases?"
     applies: All Workflows.
     requirement: >-
       Policies MUST be kept in version control, changed only through review by
@@ -195,6 +199,7 @@ controls:
   - id: EAS-04.05
     title: Decision logging with rule id
     level: L2
+    check: "Is every policy decision logged with its outcome, the rule that produced it, where it was enforced and what it concerned?"
     applies: All Workflows.
     requirement: >-
       Every PolicyDecision MUST be recorded with its outcome (`allow`, `deny`,
@@ -220,6 +225,7 @@ controls:
   - id: EAS-04.06
     title: Lowest-layer enforcement
     level: L3
+    check: "Are data visibility, tenant isolation and exfiltration rules enforced at the data layer, network or cloud identity, not only in a tool?"
     applies: Workflows with `data_access` of `private` or `regulated`, or with egress-capable Tools.
     requirement: >-
       Rules that protect data visibility, tenant isolation and exfiltration

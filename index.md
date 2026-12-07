@@ -7,7 +7,14 @@ title: Engineering Agentic Systems
 
 LLM-based agents put a nondeterministic, persuadable component at the centre of our systems: the part that decides what happens next. This site argues for one design stance and turns it into something you can build and assess against: **the model proposes; a deterministic system disposes.**
 
+<p class="status"><strong>Start with the <a href="{{ '/checklist/' | relative_url }}">checklist</a>.</strong> Every control in the specification as a yes/no question you can run against your own agent, beginning with the baseline every production agent should meet. Each "no" links to the requirement and the fix.</p>
+
 <div class="cards">
+  <a class="card" href="{{ '/checklist/' | relative_url }}">
+    <span class="card-kicker">Run it</span>
+    <strong>Checklist</strong>
+    <span>Yes/no checks for your own agents, L1 first. Tick what you can evidence; copy the result into an issue.</span>
+  </a>
   <a class="card" href="{{ '/essays/' | relative_url }}">
     <span class="card-kicker">Why</span>
     <strong>Essays</strong>
@@ -42,6 +49,7 @@ LLM-based agents put a nondeterministic, persuadable component at the centre of 
 
 ## Start here
 
+- **Have an agent in production?** Run the [checklist]({{ '/checklist/' | relative_url }}) against it, L1 first. Each unticked box links to the control that says what to change.
 - **Building an agent?** Read [The Unreliable Component]({{ '/essays/00-the-unreliable-component.html' | relative_url }}), then write a [manifest]({{ '/spec/manifest.html' | relative_url }}) for your Workflow. Declaring your Tools' effect and trust classes will surface most L1 gaps on its own.
 - **Choosing what to build or adopt?** Find your Workflow's stage in the [progressive configurations]({{ '/implementation/stages.html' | relative_url }}), then see the [technology choices]({{ '/implementation/choices.html' | relative_url }}) for that stage.
 - **Running a platform?** Start with the [reference architecture]({{ '/blueprint/' | relative_url }}) and the [conformance model]({{ '/spec/conformance.html' | relative_url }}), especially inheritance.

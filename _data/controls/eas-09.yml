@@ -14,6 +14,7 @@ controls:
   - id: EAS-09.01
     title: No effects before a pause point within the same Step
     level: L1
+    check: "Are side effects kept out of any step that pauses, so resuming never repeats them, and can the owner say exactly what re-executes on resume?"
     applies: All Workflows with pause points (human approval, interrupts, external events).
     requirement: >-
       Code that performs a side effect MUST NOT execute within the same Step
@@ -54,6 +55,7 @@ controls:
   - id: EAS-09.02
     title: Durable waiting
     level: L2
+    check: "When a Run waits for a person, timer or event, does it checkpoint and release its worker rather than holding a process or connection?"
     applies: All Workflows that wait for a person, a timer or an external event.
     requirement: >-
       When a Run must wait, it MUST write its Checkpoint, enter status
@@ -87,6 +89,7 @@ controls:
   - id: EAS-09.03
     title: Checkpoint at every Step boundary
     level: L2
+    check: "Is Run state checkpointed durably at every step boundary, with resume starting from the last checkpoint?"
     applies: All Workflows with more than one Step.
     requirement: >-
       The state of every Run MUST be written to a durable store at every Step
@@ -117,6 +120,7 @@ controls:
   - id: EAS-09.04
     title: Synchronous durability for effectful Workflows
     level: L2
+    check: "Do Workflows that take actions checkpoint synchronously, before the next step begins?"
     applies: Workflows with any Tool whose `effect_class` is not `none`.
     requirement: >-
       Where the framework offers a choice of durability mode, Workflows that
@@ -144,6 +148,7 @@ controls:
   - id: EAS-09.05
     title: Decisions recorded, not recomputed
     level: L2
+    check: "On recovery, are recorded model decisions (and other nondeterministic inputs) reused rather than the model being called again?"
     applies: All Workflows.
     requirement: >-
       Every ModelCall MUST execute in a construct whose result is recorded
@@ -178,6 +183,7 @@ controls:
   - id: EAS-09.06
     title: Sandboxed replay and forking
     level: L2
+    check: "In replay or fork mode, does the platform guarantee that effectful tools are sandboxed and no intent reaches real systems?"
     applies: Platforms that offer replay, forking or "time travel" from an earlier Checkpoint.
     requirement: >-
       In replay or fork mode, every Tool with `effect_class` other than `none`
@@ -210,6 +216,7 @@ controls:
   - id: EAS-09.07
     title: Drain on deploy
     level: L2
+    check: "On deploy, do workers finish their current step, checkpoint and exit, rather than being killed mid-step?"
     applies: All Workflows in production.
     requirement: >-
       On deploy, old workers MUST stop taking new work, finish the Step they
@@ -242,6 +249,7 @@ controls:
   - id: EAS-09.08
     title: Version pinning
     level: L2
+    check: "Is each Run pinned to the Workflow version it started on, with old versions kept running until their Runs finish?"
     applies: All Workflows whose Runs can outlive a deploy (waiting or long-running Runs).
     requirement: >-
       Each Run MUST record the Workflow version it started on, and every
@@ -282,6 +290,7 @@ controls:
   - id: EAS-09.09
     title: Compatible-change enforcement and tested migrations
     level: L3
+    check: "Does CI block changes that would break paused Runs, with breaking changes applied only through migrations tested on real checkpoints?"
     applies: Workflows that apply changes to in-flight Runs (strategy `compatible_only` or `migrate`).
     requirement: >-
       The platform MUST keep an inventory of where every paused Run is
@@ -317,6 +326,7 @@ controls:
   - id: EAS-09.10
     title: Checkpoint storage engineering
     level: L3
+    check: "Is checkpoint storage capacity-planned, sharded by Run, kept lean with large objects stored elsewhere, and covered by retention and deletion?"
     applies: Platforms running Workflows at volume.
     requirement: >-
       Checkpoint storage MUST be capacity-planned as a workload. Large objects
@@ -351,6 +361,7 @@ controls:
   - id: EAS-09.11
     title: Fault-injection testing
     level: L3
+    check: "Does CI kill workers at and inside step boundaries and verify that no effect happens twice and the final state is unchanged?"
     applies: All Workflows with effectful Tools or pause points.
     requirement: >-
       CI MUST kill workers at every Step boundary and at points inside Steps,

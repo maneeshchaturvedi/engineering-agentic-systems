@@ -12,6 +12,7 @@ controls:
   - id: EAS-02.01
     title: No direct model-to-effect path
     level: L1
+    check: "Does every tool call pass through a deterministic check that can block it before any side effect runs, including built-in and sub-agent tools?"
     applies: All Workflows that expose Tools to the model.
     requirement: >-
       Every ToolRequest MUST pass through a blocking, deterministic
@@ -49,6 +50,7 @@ controls:
   - id: EAS-02.02
     title: Typed tool contracts
     level: L1
+    check: "Does every tool have an input schema, an output schema, required permission scopes and an output size limit?"
     applies: All Tools exposed to the model.
     requirement: >-
       Every Tool MUST have an explicit contract consisting of an input schema,
@@ -76,6 +78,7 @@ controls:
   - id: EAS-02.03
     title: Argument validation in tools
     level: L2
+    check: "Do tools validate the model's arguments, and resolve who the customer, account or order is from the authenticated session rather than from text?"
     applies: All Tools that accept arguments from the model.
     requirement: >-
       Tools MUST validate model-supplied arguments against their input schema
@@ -107,6 +110,7 @@ controls:
   - id: EAS-02.04
     title: Consequential values derived, not chosen
     level: L2
+    check: "Are amounts, recipients and target records computed by code from authoritative records, with the model supplying only judgement (such as a reason code)?"
     applies: All Tools with `effect_class` other than `none`.
     requirement: >-
       Values that determine the consequence of a side effect (amounts,
@@ -137,6 +141,7 @@ controls:
   - id: EAS-02.05
     title: No inline effects in orchestration control logic
     level: L2
+    check: "Are side effects kept out of orchestration logic (graph nodes, routers) and performed by a separate execution layer?"
     applies: All Workflows that perform side effects.
     requirement: >-
       The orchestration layer MUST NOT perform business side effects inline in
@@ -164,6 +169,7 @@ controls:
   - id: EAS-02.06
     title: Validated state writes
     level: L2
+    check: "Is every write of model output to durable state checked against a schema that limits which fields may change?"
     applies: All Workflows with durable state.
     requirement: >-
       Model output MUST NOT mutate durable Run state without schema
@@ -191,6 +197,7 @@ controls:
   - id: EAS-02.07
     title: Layer-wise testability
     level: L2
+    check: "Are tools unit-tested, orchestration tested by replaying recorded model outputs, and execution tested for idempotency with no model involved?"
     applies: All Workflows.
     requirement: >-
       Each layer MUST be tested on its own terms: Tools MUST have unit tests;

@@ -14,6 +14,7 @@ controls:
   - id: EAS-08.01
     title: Explicit truncation and pagination
     level: L1
+    check: "When tool output is too large, is it summarised or paginated and clearly marked as partial, never silently cut?"
     applies: All Tools whose output is returned to the model.
     requirement: >-
       A Tool response that would exceed the Tool's output limit MUST either be
@@ -54,6 +55,7 @@ controls:
   - id: EAS-08.02
     title: Structured facts via structured lookups
     level: L1
+    check: "Are facts with one correct current value (plan, status, balance) fetched by keyed lookup, not by similarity search?"
     applies: All Workflows that give the model facts about specific entities (plan, status, score, configuration).
     requirement: >-
       Facts that have exactly one correct current value in a system of record
@@ -91,6 +93,7 @@ controls:
   - id: EAS-08.03
     title: No arbitrary generated queries against production stores
     level: L1
+    check: "Is the agent prevented from running arbitrary generated queries (such as SQL) against production, using fixed parameterised templates instead?"
     applies: >-
       Workflows at rung `agent` or `multi_agent` that act without a person
       reading each query result. Analyst assistants whose output a person
@@ -130,6 +133,7 @@ controls:
   - id: EAS-08.04
     title: Cache-friendly prompt structure
     level: L2
+    check: "Do static instructions, policies and tool definitions sit in a fixed prompt prefix so provider caching can apply?"
     applies: All Workflows making repeated ModelCalls with shared instructions.
     requirement: >-
       Static ContextItems (system instructions, policies, tool definitions)
@@ -162,6 +166,7 @@ controls:
   - id: EAS-08.05
     title: Precomputed snapshots for slow-changing facts
     level: L2
+    check: "Are slow-changing facts read from precomputed snapshots shared with the rest of the product, not recomputed by tools?"
     applies: Workflows that use scores, classifications, profiles or configuration produced by batch pipelines.
     requirement: >-
       Slow-changing facts MUST be read from precomputed snapshots (compact
@@ -195,6 +200,7 @@ controls:
   - id: EAS-08.06
     title: Freshness labels and SLAs
     level: L2
+    check: "Does every fact in context carry an as-of time, with freshness limits per decision and stale inputs refused or flagged?"
     applies: All Workflows whose decisions depend on facts that change over time.
     requirement: >-
       Every ContextItem carrying a fact MUST include its `as_of` time, visible
@@ -233,6 +239,7 @@ controls:
   - id: EAS-08.07
     title: Long-run context management
     level: L2
+    check: "In long Runs, is context managed by compaction, sub-agent isolation or structured notes rather than growing as a log?"
     applies: Workflows at rung `agent` or `multi_agent` whose Runs can exceed a small number of Steps.
     requirement: >-
       The context window MUST be managed as working memory, not as a log of
@@ -268,6 +275,7 @@ controls:
   - id: EAS-08.08
     title: Relevant tool definitions only
     level: L2
+    check: "Does each model call include only the tool definitions relevant to the current step, chosen deterministically?"
     applies: Workflows exposing many Tools.
     requirement: >-
       The tool definitions included in a ModelCall SHOULD be limited to the
@@ -297,6 +305,7 @@ controls:
   - id: EAS-08.09
     title: Isolated agent traffic
     level: L3
+    check: "Is agent traffic to backends isolated in its own capacity pool, rate-limited per tenant and served from caches where possible?"
     applies: Platforms where agent Tools call backends shared with human-facing products.
     requirement: >-
       Agent traffic to Tool backends MUST be isolated in its own capacity pool
@@ -327,6 +336,7 @@ controls:
   - id: EAS-08.10
     title: Context sufficiency measured
     level: L3
+    check: "Do evals record which facts each answer needs and check whether the agent actually had them, tracking missing information as its own failure?"
     applies: All Workflows with an EvalSuite.
     requirement: >-
       For each eval case, the EvalSuite MUST record which facts the correct
