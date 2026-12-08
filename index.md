@@ -19,7 +19,7 @@ LLM-based agents put a nondeterministic, persuadable component at the centre of 
   <a class="card" href="{{ '/essays/' | relative_url }}">
     <span class="card-kicker">Why</span>
     <strong>Essays</strong>
-    <span>An introduction and thirteen principles for building agents with the discipline of distributed systems engineering.</span>
+    <span>An introduction and thirteen principles for building agents with the discipline of distributed systems engineering. Each is also on video.</span>
   </a>
   <a class="card" href="{{ '/spec/' | relative_url }}">
     <span class="card-kicker">What</span>
@@ -50,6 +50,7 @@ LLM-based agents put a nondeterministic, persuadable component at the centre of 
 
 ## Start here
 
+- **Short on time?** Every essay has a companion video. Watch the series in the [YouTube playlist](https://www.youtube.com/playlist?list=PLej7ZQGEoMM4).
 - **Have an agent in production?** Run the [checklist]({{ '/checklist/' | relative_url }}) against it. Each question you can't tick links to what to change.
 - **Building an agent?** Read [The Unreliable Component]({{ '/essays/00-the-unreliable-component.html' | relative_url }}), then write a [manifest]({{ '/spec/manifest.html' | relative_url }}) for your Workflow. Declaring your Tools' effect and trust classes will surface most L1 gaps on its own.
 - **Choosing what to build or adopt?** Find your Workflow's stage in the [progressive configurations]({{ '/implementation/stages.html' | relative_url }}), then see the [technology choices]({{ '/implementation/choices.html' | relative_url }}) for that stage.
